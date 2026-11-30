@@ -1210,7 +1210,7 @@ function openSearch(){let o=document.getElementById('gsearch');if(!o){o=document
  o.hidden=false;document.body.classList.add('gs-open');const q=document.getElementById('gq');q.value='';hsearch('','gsr');setTimeout(()=>q.focus(),30)}
 function closeSearch(){const o=document.getElementById('gsearch');if(o)o.hidden=true;document.body.classList.remove('gs-open')}
 function hdrInit(){let y0=scrollY;addEventListener('scroll',()=>{const y=scrollY;if(Math.abs(y-y0)<6)return;document.body.classList.toggle('hdr-hide',y>y0&&y>120);y0=y},{passive:true});
- addEventListener('keydown',e=>{if(e.key=='Escape')closeSearch();if(e.key=='/'&&!/input|textarea/i.test((e.target.tagName||''))){e.preventDefault();openSearch()}})}
+ addEventListener('keydown',e=>{if(e.key=='Escape'){closeSearch();tpClose()}if(e.key=='/'&&!/input|textarea/i.test((e.target.tagName||''))){e.preventDefault();openSearch()}})}
 function home(){const d=DRAWS[0],posts=allPosts().slice(0,5),mp=monthPicks().slice(0,4);
  return `<section class="hhero"><h1>받을 돈, <em>놓치지 마세요</em></h1><p class="hsub">지원금 찾기부터 실수령액 계산까지 한 곳에서</p>
  <div class="hsearch" role="search"><input id="hq" type="search" placeholder="받을 돈·계산기 찾기 (예: 기초연금, 실업급여)" autocomplete="off" aria-label="받을 돈, 계산기, 글 검색" oninput="hsearch(this.value)"><div id="hsr" class="hsr" hidden></div></div></section>
@@ -1253,11 +1253,11 @@ function nIn(el,id,fid){const raw=el.value.replace(/[^\d.]/g,''),left=el.value.s
  CV[id][fid]=raw;runC(id)}
 function dayTg(id,fid,d){let v=String(CV[id][fid]||'');v=v.includes(d)?v.replace(d,''):(v+d).split('').sort().join('');CV[id][fid]=v;render()}
 function perdayHtml(id,f){const v=CV[id],on=v.custom==='1',days=String(v.days||'').split('').sort();
- const tin=(d,k,lab)=>{const key={start:'s',end:'e',bstart:'bs',bend:'be'}[k]+d;return `<div class="tcell"><label class="fl2" for="f-${key}">${lab}</label><input type="time" id="f-${key}" value="${dayT(v,d,k)||''}" onchange="CV['${id}']['${key}']=this.value;runC('${id}')"></div>`};
+ const tin=(d,k,lab)=>{const key={start:'s',end:'e',bstart:'bs',bend:'be'}[k]+d;return `<div class="tcell"><label class="fl2" for="f-${key}">${lab}</label>${tpBtn('f-'+key,dayT(v,d,k)||'',`CV['${id}']['${key}']=v;runC('${id}')`,1)}</div>`};
  return `<button type="button" class="ptg${on?' on':''}" aria-pressed="${on}" onclick="CV['${id}'].custom=CV['${id}'].custom==='1'?'0':'1';render()"><span class="ck">${on?'✓':''}</span>${f.label}</button>`
   +(on?`<p class="note">위 공통 시간이 먼저 들어가 있어요. 다른 요일만 고치세요.</p>`+days.map(d=>`<div class="pday"><b>${DAYN[d-1]}</b><div class="tpair">${tin(d,'start','출근')}${tin(d,'end','퇴근')}</div><div class="tpair">${tin(d,'bstart','휴게 시작')}${tin(d,'bend','휴게 끝')}</div></div>`).join(''):'')}
 const fieldHtml0=(id,f)=>f.type=='date'?`<label class="fl2" for="f-${f.id}">${f.label}</label><input type="date" class="din" id="f-${f.id}" value="${CV[id][f.id]||''}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')">`:f.type=='perday'?perdayHtml(id,f):f.type=='days'?`<label class="fl2">${f.label}</label><div class="dayp">${[...DAYN].map((n,k)=>`<button type="button" class="${String(CV[id][f.id]).includes(String(k+1))?'on':''}" onclick="dayTg('${id}','${f.id}','${k+1}')">${n}</button>`).join('')}</div>`
- :f.type=='time'?`<div class="tcell"><label class="fl2" for="f-${f.id}">${f.label}</label><input type="time" id="f-${f.id}" value="${CV[id][f.id]}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')"></div>`:null;
+ :f.type=='time'?`<div class="tcell"><label class="fl2" for="f-${f.id}">${f.label}</label>${tpBtn('f-'+f.id,CV[id][f.id],`CV['${id}']['${f.id}']=v;runC('${id}')`)}</div>`:null;
 // half 칸(시간 입력)은 두 개씩 한 줄에
 function fieldsHtml(id,fs){let out='';for(let k=0;k<fs.length;k++){const f=fs[k];if(f.half){const g=fs[k+1]&&fs[k+1].half?fs[++k]:null;out+=`<div class="tpair">${fieldHtml(id,f)}${g?fieldHtml(id,g):''}</div>`}else out+=fieldHtml(id,f)}return out}
 const fieldHtml=(id,f,big)=>fieldHtml0(id,f)!=null?fieldHtml0(id,f):f.type=='seg'?`<div class="seg mseg" role="group" aria-label="${f.label}">${f.options.map(o=>`<button type="button" class="${CV[id][f.id]==o.value?'on':''}" onclick="CV['${id}']['${f.id}']='${o.value}';render()">${o.label}</button>`).join('')}</div>`:`<label class="fl2" for="f-${f.id}">${f.label}</label>`+(f.type=='select'?`<select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(CV[id][f.id])?'selected':''}>${o.label}</option>`).join('')}</select>`:`<div class="inw"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(CV[id][f.id])}" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="un">${f.unit}</span>`:''}</div>`)+(f.hint?`<p class="note">${f.hint}</p>`:'');
@@ -1446,6 +1446,28 @@ function infoHtml(id){const H=HOWTO[id]||{},faq=(CALC_FAQ[id]||[]).slice(0,5),c=
 const C2B={salary:['yearend','rent-credit','eitc'],'salary-compare':['yearend','rent-credit'],parttime:['eitc','kpass','tomorrow-card'],'weekly-rest':['eitc','tomorrow-card'],'minwage-check':['eitc','tomorrow-card'],wage:['eitc','yearend'],freelance:['income-tax','yellow-umbrella','eitc'],'tax-refund':['income-tax','yellow-umbrella','eitc'],'daily-worker-tax':['eitc','unemployment'],severance:['unemployment','early-reemploy','kua'],resign:['unemployment','early-reemploy','kua'],unemployment:['unemployment','early-reemploy','tomorrow-card'],insurance:['nps-old-age','durunuri'],'labor-cost':['durunuri','yellow-umbrella'],'split-14h':['durunuri'],'youth-future':['youth-savings','youth-rent','kpass'],goal:['parent-pay','child-allowance','first-voucher'],'card-fee':['yellow-umbrella','eitc'],vat:['yellow-umbrella','eitc'],brokerage:['rent-credit','youth-rent','housing-benefit'],'jeonse-guarantee':['rent-credit','youth-rent','housing-benefit'],'car-tax':['energy-voucher']};
 function c2bHtml(id){const l=(C2B[id]||[]).map(k=>BEN.find(b=>b.id==k)).filter(Boolean);if(!l.length)return '';
  return `<section class="cardx c2b"><h2>이 계산과 함께 챙길 받을 돈</h2><p class="note" style="margin:0 0 6px">대상인지는 각 안내에서 조건을 확인하세요.</p>${l.map(b=>A('n-'+b.id,'hrow',`<b>${b.name}</b><small>${b.amount||b.period||''}</small>`)).join('')}${A('check','hrow',`<b>내가 받을 돈 한 번에 진단하기</b><small>질문 5개 · 개인정보는 묻지 않아요</small>`)}</section>`}
+// ── 시간 고르기: 원형 시계 (휴대폰·PC 같은 모양. 시 → 분 순서) ──
+const tpFmt=v=>{if(!/^\d\d:\d\d$/.test(v||''))return '--:--';const h=+v.slice(0,2),m=v.slice(3);return `${h<12?'오전':'오후'} ${String(h%12||12).padStart(2,'0')}:${m}`};
+const TPCB={};let tpS=null;
+function tpBtn(id,val,cb,clear){TPCB[id]=new Function('v',cb);return `<button type="button" class="tbtn" id="${id}" data-v="${val||''}" data-clear="${clear?1:''}" onclick="tpOpen('${id}')" aria-haspopup="dialog">${tpFmt(val)}</button>`}
+function tpOpen(id){const b=document.getElementById(id),v=/^\d\d:\d\d$/.test(b.dataset.v)?b.dataset.v:'09:00';tpS={id,h:+v.slice(0,2),m:+v.slice(3),mode:'h',clear:!!b.dataset.clear};
+ let o=document.getElementById('tpick');if(!o){o=document.createElement('div');o.id='tpick';o.className='tpick';o.setAttribute('role','dialog');o.setAttribute('aria-label','시간 고르기');o.addEventListener('click',e=>{if(e.target===o)tpClose()});document.body.appendChild(o)}
+ o.hidden=false;document.body.classList.add('gs-open');tpDraw()}
+function tpClose(){const o=document.getElementById('tpick');if(o)o.hidden=true;document.body.classList.remove('gs-open');tpS=null}
+function tpSet(k,val){if(!tpS)return;if(k=='ap'){if(val=='am'&&tpS.h>=12)tpS.h-=12;if(val=='pm'&&tpS.h<12)tpS.h+=12}
+ else if(k=='h'){tpS.h=(tpS.h>=12?12:0)+(val%12);tpS.mode='m'}else if(k=='m'){tpS.m=val}else if(k=='dm'){tpS.m=(tpS.m+val+60)%60}else if(k=='mode'){tpS.mode=val}tpDraw()}
+function tpDone(clear){if(!tpS)return;const id=tpS.id,v=clear?'':String(tpS.h).padStart(2,'0')+':'+String(tpS.m).padStart(2,'0');const b=document.getElementById(id);if(b){b.dataset.v=v;b.textContent=tpFmt(v)}tpClose();TPCB[id]&&TPCB[id](v)}
+function tpDraw(){const o=document.getElementById('tpick');if(!o||!tpS)return;const {h,m,mode}=tpS,pm=h>=12,h12=h%12||12,R=104;
+ const pos=(i,r)=>{const a=(i/12)*2*Math.PI-Math.PI/2;return `left:calc(50% + ${Math.round(Math.cos(a)*r)}px);top:calc(50% + ${Math.round(Math.sin(a)*r)}px)`};
+ const sel=mode=='h'?h12%12:Math.round(m/5)%12,ang=(mode=='h'?sel:m/5)*30,
+ nums=mode=='h'?[12,1,2,3,4,5,6,7,8,9,10,11].map((n,i)=>`<button type="button" class="tpn${n==h12?' on':''}" style="${pos(i,R)}" onclick="tpSet('h',${n})">${n}</button>`).join('')
+  :Array.from({length:12},(_,i)=>`<button type="button" class="tpn${m==i*5?' on':''}" style="${pos(i,R)}" onclick="tpSet('m',${i*5})">${String(i*5).padStart(2,'0')}</button>`).join('');
+ o.innerHTML=`<div class="tp-box"><div class="tp-head"><div class="tp-ap"><button type="button" class="${!pm?'on':''}" onclick="tpSet('ap','am')">오전</button><button type="button" class="${pm?'on':''}" onclick="tpSet('ap','pm')">오후</button></div>
+ <div class="tp-big"><button type="button" class="${mode=='h'?'on':''}" onclick="tpSet('mode','h')">${String(h12).padStart(2,'0')}</button>:<button type="button" class="${mode=='m'?'on':''}" onclick="tpSet('mode','m')">${String(m).padStart(2,'0')}</button></div></div>
+ <p class="tp-hint">${mode=='h'?'시를 고르세요':'분을 고르세요 · 1분 단위는 − + 로 맞춰요'}</p>
+ <div class="tp-face"><span class="tp-hand" style="transform:rotate(${ang}deg)"></span><span class="tp-dot"></span>${nums}</div>
+ ${mode=='m'?`<div class="tp-fine"><button type="button" onclick="tpSet('dm',-1)" aria-label="1분 빼기">− 1분</button><button type="button" onclick="tpSet('dm',1)" aria-label="1분 더하기">+ 1분</button></div>`:''}
+ <div class="tp-act">${tpS.clear?`<button type="button" class="tp-clr" onclick="tpDone(1)">비우기</button>`:''}<button type="button" onclick="tpClose()">취소</button><button type="button" class="tp-ok" onclick="tpDone()">확인</button></div></div>`}
 function frame(id,g,title,card){return `<div class="cv">${dirHtml(id,'cside')}<div class="cvm">
  <h1 class="ch1">${title}</h1>${LEAD[id]||LEAD[TABAL[id]]?`<p class="clede">${LEAD[id]||LEAD[TABAL[id]]}</p>`:''}
  ${card}${c2bHtml(id)}${infoHtml(id)}<section class="cardx callw" id="calls"><h2>다른 계산기</h2>${dirHtml(id,'cdir')}</section></div></div>${foot}`}

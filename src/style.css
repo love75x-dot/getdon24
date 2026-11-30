@@ -743,3 +743,30 @@ header{transition:transform .22s ease}
 .dres .shr{flex-wrap:wrap;gap:8px}
 .dres .shr .btn{flex:1 1 auto}
 @media (min-width:960px){header .wrap{position:relative}.hsbtn{position:absolute;right:4px;top:6px;margin:0}}
+
+/* 원형 시계 시간 고르기 */
+.tbtn{width:100%;box-sizing:border-box;text-align:left;border:1px solid var(--line);border-radius:12px;padding:12px;font:600 17px var(--body);background:var(--bg);color:var(--fg);min-height:48px;cursor:pointer;font-variant-numeric:tabular-nums}
+.nc .tbtn{border:0;border-bottom:1px solid var(--line);border-radius:0;padding:8px 0;font-size:16px;min-height:40px;background:none}
+.tpick{position:fixed;inset:0;z-index:60;background:rgba(10,12,18,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+.tpick[hidden]{display:none}
+.tp-box{width:100%;max-width:320px;background:var(--card);border-radius:20px;padding:18px 16px 14px;box-shadow:0 20px 48px -12px rgba(0,0,0,.45)}
+.tp-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.tp-ap{display:flex;flex-direction:column;gap:4px}
+.tp-ap button{border:1px solid var(--line);background:var(--bg);color:var(--mute);border-radius:8px;padding:5px 12px;font:600 14px var(--body);cursor:pointer}
+.tp-ap button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.tp-big{font:700 40px var(--body);color:var(--fg);display:flex;align-items:center;gap:2px;font-variant-numeric:tabular-nums}
+.tp-big button{border:0;background:var(--soft);color:var(--fg);font:inherit;border-radius:10px;padding:2px 8px;cursor:pointer}
+.tp-big button.on{background:var(--navy);color:#fff}
+.tp-hint{margin:10px 0 0;text-align:center;font-size:13px;color:var(--mute)}
+.tp-face{position:relative;width:260px;height:260px;margin:10px auto 4px;border-radius:50%;background:var(--soft)}
+.tpn{position:absolute;transform:translate(-50%,-50%);width:42px;height:42px;border-radius:50%;border:0;background:none;color:var(--fg);font:600 16px var(--body);cursor:pointer;z-index:2}
+.tpn:hover{background:var(--line)}
+.tpn.on{background:var(--navy);color:#fff}
+.tp-hand{position:absolute;left:50%;top:50%;width:2px;height:104px;margin-left:-1px;background:var(--navy);transform-origin:50% 100%;translate:0 -100%;z-index:1;border-radius:2px}
+.tp-dot{position:absolute;left:50%;top:50%;width:10px;height:10px;margin:-5px 0 0 -5px;border-radius:50%;background:var(--navy);z-index:1}
+.tp-fine{display:flex;justify-content:center;gap:10px;margin-top:6px}
+.tp-fine button{border:1px solid var(--line);background:var(--bg);color:var(--fg);border-radius:99px;min-height:36px;padding:0 16px;font:600 14px var(--body);cursor:pointer}
+.tp-act{display:flex;justify-content:flex-end;gap:8px;margin-top:12px}
+.tp-act button{border:0;background:none;color:var(--fg);font:600 15px var(--body);min-height:40px;padding:0 14px;border-radius:10px;cursor:pointer}
+.tp-act .tp-clr{margin-right:auto;color:var(--mute)}
+.tp-act .tp-ok{background:var(--navy);color:#fff}
