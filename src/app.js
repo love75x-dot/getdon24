@@ -1075,6 +1075,26 @@ function y27Page(){const card=x=>{const [lab,cls]=Y27S[x.st],c=x.c&&ALLC().find(
  <h2>확정 <small>${Y27.filter(x=>x.st=='ok').length}개</small></h2>${Y27.filter(x=>x.st=='ok').map(card).join('')}
  <h2>바뀔 수 있어요 <small>${Y27.filter(x=>x.st!='ok').length}개</small></h2>${Y27.filter(x=>x.st!='ok').map(card).join('')}
  <h2>더 챙겨 보기</h2>${[['month','이번 달 꼭 챙길 돈','올해 안에 끝내야 할 세액공제·신청'],['find','받을 돈 찾기','지금 받을 수 있는 지원금·수당'],['deadlines','신고·신청 마감 달력','2027년 마감 일정']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
+// ── 소상공인 지원금 (/biz/): 시기별로 챙길 돈 + 지역별 지금 신청할 수 있는 공고(기업마당, 대출 제외) ──
+let bizR='전체';try{bizR=localStorage.getItem('gd-bizr')||'전체'}catch(e){}
+const BIZCYC=[['month','매달 받는 돈','신청해 두면 매달 보험료에서 빠지거나 공제돼요'],['year','해마다 정해진 때 받는 돈','신청 시기를 놓치면 그해 몫을 못 받아요'],['need','필요할 때 받는 돈','출산·폐업처럼 일이 생겼을 때 신청해요']];
+function bizSet(r){bizR=r;try{localStorage.setItem('gd-bizr',r)}catch(e){}render()}
+function bizPage(){const cy=DATA.bizcyc||[],L=DATA.biz||[],mon=+todayK().slice(5,7);
+ const regs=['전체','전국',...['서울','경기','인천','강원','충북','충남','대전','세종','전북','전남','광주','경북','대구','경남','부산','울산','제주'].filter(r=>L.some(x=>x.r==r))];
+ const list=L.filter(x=>bizR=='전체'||x.r==bizR||(bizR!='전국'&&x.r=='전국'&&false));
+ const card=x=>{const b=x.ben&&BEN.find(k=>k.id==x.ben),now=(x.months||[]).includes(mon);
+  return `<article class="must"><div class="mt"><b>${x.name}</b>${now?'<span class="mst on">이번 달</span>':''}</div><p>${x.what}</p><p class="bz-when">📅 ${x.when}</p><div class="bl"><a href="${x.url}" target="_blank" rel="noopener">신청·조회 ↗</a>${b?A('n-'+b.id,'',`자세히 보기 ›`):''}</div><small class="asof">근거: <a href="${x.srcUrl}" target="_blank" rel="noopener">${x.src}</a> (${x.asof})${oldK(x.asof)?' · <b class="stale">1년 넘은 기준이에요</b>':''}</small></article>`};
+ const row=x=>{const d=dday(x.e);return `<a class="bz-row" href="${x.u}" target="_blank" rel="noopener"><span class="bz-d${d<=3?' hot':''}">${d==0?'오늘 마감':'D-'+d}</span><span class="bz-t"><b>${x.n}</b><small>${x.r} · ${x.h} · ~${x.e.slice(5).replace('-','/')}</small></span></a>`};
+ return `<h1 class="h1">소상공인 지원금</h1><p class="lsub">대출·보증은 빼고, 사장님이 받는 돈만 모았어요</p>
+ <section class="cardx bz-warn"><b>⚠️ "지원금 받아 줄게요" 수수료는 내지 마세요</b><p>정부 지원사업은 누구나 무료로 직접 신청할 수 있어요. 대행을 이유로 수수료·착수금을 받거나 보험 가입을 권하는 건 불법 부당개입일 수 있어요. 신고: 소상공인시장진흥공단 ☎1533-0100, 중소벤처기업진흥공단 ☎1811-3655</p></section>
+ <h2>시기별로 챙길 돈</h2>${BIZCYC.map(([k,t,sub])=>{const l=cy.filter(x=>x.cycle==k);return l.length?`<h3 class="bz-h3">${t} <small>${sub}</small></h3>${l.map(card).join('')}`:''}).join('')}
+ <section class="cardx bz-tax"><b>세금 신고도 시기가 정해져 있어요</b><p>1월 부가가치세 · 5월 종합소득세 · 7월 부가가치세 · 11월 중간예납. 기한을 넘기면 가산세가 붙어요.</p>${A('deadlines','hrow','<b>신고·신청 마감 달력 보기</b><small>휴대폰 캘린더에 한 번에 넣기</small>')}</section>
+ <h2 id="bz-now">지금 신청할 수 있는 공고 <small>${L.length}건</small></h2>
+ <p class="note" style="margin:0 0 8px">기업마당에 올라온 정부·지자체·기관 공고 중 소상공인 대상만 골랐어요. 매일 새벽 새로 받아 와요. 조건과 금액은 공고 원문에서 꼭 확인하세요.</p>
+ <div class="fchips bz-chips" role="group" aria-label="지역 고르기">${regs.map(r=>`<button type="button" class="${bizR==r?'on':''}" onclick="bizSet('${r}')">${r}${r=='전체'?'':` ${L.filter(x=>x.r==r).length}`}</button>`).join('')}</div>
+ <div class="bz-list">${list.length?list.map(row).join(''):'<p class="note">이 지역에 지금 신청할 수 있는 공고가 없어요. 전국 공고도 확인해 보세요.</p>'}</div>
+ <h2>더 찾아보기</h2>${[['find','받을 돈 찾기','자영업·사장님 상황으로 보기'],['c-labor-cost','직원 인건비 계산기','4대보험 사업주 부담까지'],['c-card-fee','카드 수수료 계산기','입금액 미리 보기'],['benefits','마감 임박 혜택','정부 지원사업 전체']].map(([t,a,b])=>A(t,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <section class="cardx" style="margin-top:14px"><p class="hct">공식 창구</p>${[['https://www.sbiz24.kr','소상공인24','소상공인 지원사업 신청'],['https://www.bizinfo.go.kr','기업마당','정부·지자체 지원사업 공고 모음'],['https://www.gov.kr','보조금24 (정부24)','내 조건에 맞는 정부 혜택 조회'],['https://www.work24.go.kr','고용24','고용 관련 지원금']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
 function monthPage(){const t=todayK(),now=monthPicks(),next=monthPicks(32,62);
  return `<h1 class="h1">이번 달 꼭 챙길 돈</h1><p class="lsub">${md(t)} 기준 · 앞으로 한 달 안에 마감되거나 시작하는 것만 모았어요</p>
  <h2>지금 챙길 것 <small>${now.length}개</small></h2>${now.map(mustCard).join('')||'<p class="note">한 달 안에 마감되는 항목이 없어요.</p>'}
@@ -1166,7 +1186,7 @@ function findPage(){if(!findInit){findInit=1;findPick=findSel()}
   :list.length?BTYPE.map(([k,l])=>{const xs=list.filter(b=>b.type==k);return xs.length?`<h2>${l} <small>${xs.length}개</small></h2>${xs.map(benCard).join('')}`:''}).join('')
   :`<p class="note" style="margin-top:14px">고른 조건에 맞는 항목을 아직 준비하지 못했어요.</p>`;
  return `<h1 class="h1">받을 돈 찾기</h1>${A('check','dqcta','<b>🔎 질문 5개로 받을 돈 진단하기</b><small>나이·일·아이·집·형편만 고르면 맞는 돈을 골라 드려요 ›</small>')}<p class="note">또는 나에게 해당하는 걸 직접 고르세요 · 여러 개 가능</p>${chips}${body}
- <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
+ <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
  ${sel.length&&supFor(sel).length?`<h2>지금 신청할 수 있는 혜택 <small>마감 임박순</small></h2>${supFor(sel).slice(0,5).map(supCard).join('')}${A('benefits','btn ghost allbtn','마감 임박 혜택 전체 보기 ›')}`:''}
  ${sel.length?`<div class="shr"><button type="button" class="btn" onclick="findShare()">카카오톡·문자로 공유</button><button type="button" class="btn ghost" onclick="findCopy(this)">링크 복사</button></div><input id="shurl" hidden readonly aria-label="공유 주소" style="width:100%;margin-top:8px">`:''}
  <p class="note" style="margin-top:16px">금액과 조건은 해마다 바뀌어요. 여기 정보는 각 항목의 기준일 기준이고, 실제로 받을 수 있는지는 공식 안내에서 확인하세요.</p>${A('b-gov-money-smishing','scam','⚠️ "지원금 신청하세요" 링크 문자는 사기예요. 구별법 보기 ›')}${foot}`}
@@ -1192,7 +1212,7 @@ const HCAT=[['직장인','연봉·퇴직금·실업급여','c-salary'],['알바'
 // 검색 대상: 계산기 + 글 + 주요 화면
 function searchIdx(){const c=ALLC().filter(x=>!x.hidden).map(x=>({to:'c-'+x.id,t:x.title,s:LEAD[x.id]||LEAD[TABAL[x.id]]||'',k:'계산기'}));
  const p=allPosts().map(x=>({to:x.id,t:x.t,s:x.e||'',k:'글'}));
- const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
+ const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
  const n=BEN.map(b=>({to:'n-'+b.id,t:b.name,s:(b.amount||'')+' '+(b.who||''),k:'받을 돈'}));
  return [...c,...n,...g,...p]}
 function hsearch(q,bid){const box=document.getElementById(bid||'hsr');if(!box)return;q=q.trim().toLowerCase();if(!q){if(bid=='gsr'){box.hidden=false;box.innerHTML=recentHtml(1)||'<p class="hsr-n">계산기, 받을 돈, 글 제목으로 찾아보세요.</p>'}else{box.hidden=true;box.innerHTML=''}return}
@@ -1501,7 +1521,7 @@ function postMore(s){const all=allPosts(),i=all.findIndex(p=>p.id=='b-'+s);if(i<
 function lotSwitch(k){return `<nav class="lsw" aria-label="복권 종류">${A('lotto',k=='lotto'?'on':'','로또 6/45')}${A('pension',k=='pension'?'on':'','연금복권720+')}</nav>`}
 function lotto(){const seg=`<div class="chips" style="margin-top:12px">${[['win','당첨번호'],['place','지역·명당'],['gen','번호뽑기']].map(([k,l])=>`<button class="${k==lottoF?'on':''}" onclick="lottoF='${k}';render()">${l}</button>`).join('')}</div>`;
  return lotSwitch('lotto')+seg+(lottoF=='place'?place():lottoF=='gen'?gen():lottoWin())}
-function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
+function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
 
 function tabsHtml(){return TABS.map(([k,i,l])=>`<a href="${pathOf(k)}"${k==tabOf(cur)?' class="on" aria-current="page"':''}>${l}</a>`).join('')}
 // 계산기 외 화면: 맨 바깥 h2 로 시작하는 구역을 흰 카드로 감싼다 (계산기와 같은 모양)
@@ -1515,7 +1535,7 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  if(cur.startsWith('b-'))v=v.replace('<article class="art"','<article class="art cardx"');
  if(PAGES[cur])v=v.replace('<div class="art">','<div class="art cardx">');
  return tabOf(cur)=='lotto'?v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"'):v}
-function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
+function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 function render(){document.getElementById('tabs').innerHTML=tabsHtml();
  const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}

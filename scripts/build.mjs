@@ -361,6 +361,24 @@ function icsOf(items) {
     'BEGIN:VALARM', 'ACTION:DISPLAY', `DESCRIPTION:${icsEsc(x.name + ' 마감 3일 전')}`, 'TRIGGER:-P3D', 'END:VALARM', 'END:VEVENT'].join('\r\n'));
   return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//getdon24//deadlines//KO', 'CALSCALE:GREGORIAN', 'X-WR-CALNAME:받는돈 신고·신청 마감', 'X-WR-TIMEZONE:Asia/Seoul', ...ev, 'END:VCALENDAR', ''].join('\r\n');
 }
+
+// 소상공인 지원금 페이지(/biz/): 기업마당 공고 중 지금 신청할 수 있는 소상공인 대상, 대출·보증·융자 제외, 지역 표시
+const SIDO = { 서울: '서울', 부산: '부산', 대구: '대구', 인천: '인천', 광주: '광주', 대전: '대전', 울산: '울산', 세종: '세종', 경기: '경기', 강원: '강원', 충청북: '충북', 충북: '충북', 충청남: '충남', 충남: '충남', 전북: '전북', 전라북: '전북', 전남: '전남', 전라남: '전남', 경상북: '경북', 경북: '경북', 경상남: '경남', 경남: '경남', 제주: '제주' };
+function regionOf(g) {
+  const m = g.name.match(/^\[([^\]]+)\]/);
+  const raw = m ? m[1].split(/[ㆍ·,]/)[0] : g.host;
+  if (/전남광주/.test(raw)) return /광주/.test(g.name.replace(/^\[[^\]]+\]/, '')) && !/전남/.test(g.name.replace(/^\[[^\]]+\]/, '')) ? '광주' : '전남';
+  for (const k of Object.keys(SIDO)) if (raw.startsWith(k)) return SIDO[k];
+  return '전국';
+}
+async function loadBiz() {
+  const gov = JSON.parse(await readFile(join(ROOT, 'data/support/gov.json'), 'utf8'));
+  const rel = /소상공인|자영업|전통시장|골목|상점가|상인|점포|가게|폐업|1인 ?사업|노란우산|배달|간판|착한가격/;
+  const loan = /융자|대출|보증|정책자금|이차보전|이자|금리|자금 ?지원/;
+  return gov.filter((g) => g.end && g.end >= TODAY && (g.target === '소상공인' || rel.test(g.name)) && !loan.test(g.name))
+    .sort((a, b) => a.end.localeCompare(b.end))
+    .map((g) => ({ n: g.name.replace(/^\[[^\]]+\]\s*/, ''), h: g.host, r: regionOf(g), s: g.start, e: g.end, u: g.url }));
+}
 const DATA = {
   draws: lotto.map((d) => [d.round, d.date, d.numbers, d.bonus, d.ranks[0][0], d.ranks[0][1], ...(d.firstMethods || [null, null, null]), d.sales]),
   pension: pension.map((p) => [p.round, p.date, p.group, p.number, p.bonus]),
@@ -370,6 +388,8 @@ const DATA = {
   support: await loadSupport(),
   benefits: JSON.parse(await readFile(join(ROOT, 'data/benefits.json'), 'utf8')),
   deadlines: expandDeadlines(JSON.parse(await readFile(join(ROOT, 'data/deadlines.json'), 'utf8'))),
+  biz: await loadBiz(),
+  bizcyc: JSON.parse(await readFile(join(ROOT, 'data/biz-cycle.json'), 'utf8')),
   musts: expandMusts(JSON.parse(await readFile(join(ROOT, 'data/musts.json'), 'utf8'))),
   hidden: JSON.parse(await readFile(join(ROOT, 'data/hidden.json'), 'utf8')),
   wtax: JSON.parse(await readFile(join(ROOT, 'data/wage-tax-2026-03.json'), 'utf8')),
@@ -382,7 +402,7 @@ const css = await readFile(join(ROOT, 'src/style.css'), 'utf8');
 const topBy = (arr, n) => [...arr].sort((a, b) => b[0] - a[0]).slice(0, n);
 const { map: placeMap, ...placesCore } = DATA.places;
 const mapJs = `window.DATA.lmap={geo:${await readFile(join(ROOT, 'src/map-kr.json'), 'utf8')},u:${JSON.stringify(placeMap)}};\n`;
-const CORE = { ...DATA, config: { ...DATA.config, mapJs: `/assets/data-map.js?v=${createHash('sha1').update(mapJs).digest('hex').slice(0, 8)}` }, places: placesCore, draws: topBy(DATA.draws, 12), pension: topBy(DATA.pension, 6), support: [], wtax: null };
+const CORE = { ...DATA, config: { ...DATA.config, mapJs: `/assets/data-map.js?v=${createHash('sha1').update(mapJs).digest('hex').slice(0, 8)}` }, places: placesCore, draws: topBy(DATA.draws, 12), pension: topBy(DATA.pension, 6), support: [], wtax: null, biz: [] };
 const dataJs = `window.DATA=${JSON.stringify(CORE)};\n`;
 const EXTRA = {
   draws: `window.DATA.draws=${JSON.stringify(DATA.draws)};\n`,
@@ -390,6 +410,7 @@ const EXTRA = {
   support: `window.DATA.support=${JSON.stringify(DATA.support)};\n`,
   wtax: `window.DATA.wtax=${JSON.stringify(DATA.wtax)};\n`,
   map: mapJs,
+  biz: `window.DATA.biz=${JSON.stringify(DATA.biz)};\n`,
 };
 DATA.lmap = { geo: JSON.parse(await readFile(join(ROOT, 'src/map-kr.json'), 'utf8')), u: placeMap };
 { const have = new Set(DATA.lmap.geo.u.map((x) => x[0] + '|' + x[1])), miss = placeMap.filter((x) => !have.has(x[0] + '|' + x[1]));
@@ -401,6 +422,7 @@ function extrasFor(route) {
   if (route === 'penall') x.push('pension');
   if (route === 'lmap') x.push('map');
   if (route === 'benefits' || route === 'find') x.push('support');
+  if (route === 'biz') x.push('biz');
   if (['c-salary', 'c-salary-compare', 'c-parttime'].includes(route)) x.push('wtax');
   return x;
 }
@@ -494,6 +516,7 @@ for (const b of DATA.benefits) {
 }
 await emit('check', { title: `받을 돈 진단 - 질문 5개로 지원금·수당·환급 찾기 | ${site}`, desc: '나이, 하는 일, 아이, 집, 가구 형편 5가지만 고르면 받을 수 있을지 모르는 정부 지원금·수당·세금 환급을 골라 드려요. 개인정보는 묻지 않아요.' });
 await emit('month', { title: `이번 달 꼭 챙길 돈 - 마감 임박 신청·신고·세액공제 | ${site}`, desc: '연말정산 세액공제, 지원금 신청 마감, 세금 신고 기한처럼 한 달 안에 꼭 챙겨야 할 돈을 날짜순으로 모았어요. 공식 근거와 바로가기를 함께 알려 드려요.' });
+await emit('biz', { title: `소상공인 지원금 - 대출 빼고 받는 돈만, 시기별·지역별 정리 | ${site}`, desc: '사장님이 받을 수 있는 지원금을 대출·보증은 빼고 모았어요. 고용보험료 최대 80%, 경영안정바우처 25만 원, 노란우산공제 소득공제, 지역별 지금 신청할 수 있는 공고까지.' });
 await emit('2027', { title: `2027년 달라지는 돈 - 최저임금·기초연금·아동수당 확정·정부안 정리 | ${site}`, desc: '2027년 최저임금 10,700원, 생계급여, 기초연금 3단계, 아동수당 20만 원 개편안, 월세 세액공제 한도까지. 확정된 것과 정부안을 나눠 공식 근거와 함께 정리했어요.' });
 await emit('lmap', { title: `로또 1등 지도 - 시군구별 1등 판매점 | ${site}`, desc: `${places.from}회부터 ${places.to}회까지 로또 1등이 나온 판매점을 시·도, 시·군·구 지도로 모았어요. 지역을 누르면 그곳 1등 판매점을 볼 수 있어요.` }, L.date);
 await emit('all', { title: `로또 전체 회차 당첨번호 1회~${L.round}회 | ${site}`, desc: `로또 6/45 1회부터 ${L.round}회까지 모든 회차의 당첨번호와 보너스 번호를 한눈에 볼 수 있어요.` }, L.date);
