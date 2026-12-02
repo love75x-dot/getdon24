@@ -1075,25 +1075,37 @@ function y27Page(){const card=x=>{const [lab,cls]=Y27S[x.st],c=x.c&&ALLC().find(
  <h2>확정 <small>${Y27.filter(x=>x.st=='ok').length}개</small></h2>${Y27.filter(x=>x.st=='ok').map(card).join('')}
  <h2>바뀔 수 있어요 <small>${Y27.filter(x=>x.st!='ok').length}개</small></h2>${Y27.filter(x=>x.st!='ok').map(card).join('')}
  <h2>더 챙겨 보기</h2>${[['month','이번 달 꼭 챙길 돈','올해 안에 끝내야 할 세액공제·신청'],['find','받을 돈 찾기','지금 받을 수 있는 지원금·수당'],['deadlines','신고·신청 마감 달력','2027년 마감 일정']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
-// ── 소상공인 지원금 (/biz/): 시기별로 챙길 돈 + 지역별 지금 신청할 수 있는 공고(기업마당, 대출 제외) ──
-let bizR='전체';try{bizR=localStorage.getItem('gd-bizr')||'전체'}catch(e){}
-const BIZCYC=[['month','매달 받는 돈','신청해 두면 매달 보험료에서 빠지거나 공제돼요'],['year','해마다 정해진 때 받는 돈','신청 시기를 놓치면 그해 몫을 못 받아요'],['need','필요할 때 받는 돈','출산·폐업처럼 일이 생겼을 때 신청해요']];
+// ── 소상공인 지원금 (/biz/): 내 가게 상황 → 맞는 지원(금액 크게·상태 색) + 지역별 지금 신청할 수 있는 공고(기업마당, 대출 제외) ──
+let bizR='전체',bizTab='';try{bizR=localStorage.getItem('gd-bizr')||'전체'}catch(e){}
+const BIZFOR={all:'모든 사장님',solo:'1인 사장님',staff:'직원 있는 가게',small:'연 매출 1억 400만 원 미만',online:'온라인 판매하는 가게',close:'폐업을 앞둔 사장님',birth:'출산하는 1인 사장님'};
+const BIZCAT={cost:'고정비 줄이기',store:'가게 바꾸기',sales:'판로 넓히기',crisis:'위기·폐업',birth:'출산'};
+const BIZTABS=[['open','지금 신청'],['always','언제든 신청'],['wait','다음 공고 대기']];
 function bizSet(r){bizR=r;try{localStorage.setItem('gd-bizr',r)}catch(e){}render()}
-function bizPage(){const cy=DATA.bizcyc||[],L=DATA.biz||[],mon=+todayK().slice(5,7);
+function bizTabSet(t){bizTab=t;render()}
+function bizSt(x){const t=todayK(),md=t.slice(5);
+ if(x.st=='open')return t>=x.open&&t<=x.until?['open','지금 신청']:['wait','다음 공고 대기'];
+ if(x.st=='season')return md>=x.win[0]&&md<=x.win[1]?['open','지금 신청']:['wait',x.next+' 신청'];
+ if(x.st=='wait')return ['wait',x.next+' 대기'];return ['always','언제든 신청']}
+function bizPage(){const cy=DATA.bizcyc||[],L=DATA.biz||[];
+ const cnt=t=>cy.filter(x=>bizSt(x)[0]==t).length,tab=bizTab||(cnt('open')?'open':'always'),pick=cy.filter(x=>bizSt(x)[0]==tab);
+ const card=x=>{const b=x.ben&&BEN.find(k=>k.id==x.ben),[sc,sl]=bizSt(x);
+  return `<article class="bzc bzc-${x.cat}"><div class="bzc-top"><span class="bzc-cat">${BIZCAT[x.cat]}</span><span class="bzc-st bzc-${sc}">${sl}</span></div>
+  <p class="bzc-amt">${x.amt}</p><h3 class="bzc-name">${x.name}</h3><p class="bzc-one">${x.one}</p><p class="bzc-for">대상 · ${x.fit.map(f=>BIZFOR[f]).join(', ')}</p>
+  <div class="bzc-act"><a class="bzc-go" href="${x.url}" target="_blank" rel="noopener">신청·조회</a>${b?A('n-'+b.id,'bzc-more','안내 보기'):''}</div>
+  <details class="bzc-det"><summary>자세히</summary><p>${x.what}</p><p class="bz-when">${x.when}</p><small class="asof">근거: <a href="${x.srcUrl}" target="_blank" rel="noopener">${x.src}</a> (${x.asof})${oldK(x.asof)?' · <b class="stale">1년 넘은 기준이에요</b>':''}</small></details></article>`};
  const regs=['전체','전국',...['서울','경기','인천','강원','충북','충남','대전','세종','전북','전남','광주','경북','대구','경남','부산','울산','제주'].filter(r=>L.some(x=>x.r==r))];
- const list=L.filter(x=>bizR=='전체'||x.r==bizR||(bizR!='전국'&&x.r=='전국'&&false));
- const card=x=>{const b=x.ben&&BEN.find(k=>k.id==x.ben),now=(x.months||[]).includes(mon);
-  return `<article class="must"><div class="mt"><b>${x.name}</b>${now?'<span class="mst on">이번 달</span>':''}</div><p>${x.what}</p><p class="bz-when">📅 ${x.when}</p><div class="bl"><a href="${x.url}" target="_blank" rel="noopener">신청·조회 ↗</a>${b?A('n-'+b.id,'',`자세히 보기 ›`):''}</div><small class="asof">근거: <a href="${x.srcUrl}" target="_blank" rel="noopener">${x.src}</a> (${x.asof})${oldK(x.asof)?' · <b class="stale">1년 넘은 기준이에요</b>':''}</small></article>`};
- const row=x=>{const d=dday(x.e);return `<a class="bz-row" href="${x.u}" target="_blank" rel="noopener"><span class="bz-d${d<=3?' hot':''}">${d==0?'오늘 마감':'D-'+d}</span><span class="bz-t"><b>${x.n}</b><small>${x.r} · ${x.h} · ~${x.e.slice(5).replace('-','/')}</small></span></a>`};
+ const list=L.filter(x=>bizR=='전체'||x.r==bizR);
+ const row=x=>{const d=dday(x.e);return `<a class="bz-row${d<=3?' hot':''}" href="${x.u}" target="_blank" rel="noopener"><span class="bz-d"><small>마감</small>${d==0?'오늘':'D-'+d}</span><span class="bz-t"><b>${x.n}</b><small><span class="bz-reg">${x.r}</span>${x.h} · ${x.e.slice(5).replace('-','/')}까지</small></span></a>`};
  return `<h1 class="h1">소상공인 지원금</h1><p class="lsub">대출·보증은 빼고, 사장님이 받는 돈만 모았어요</p>
- <section class="cardx bz-warn"><b>⚠️ "지원금 받아 줄게요" 수수료는 내지 마세요</b><p>정부 지원사업은 누구나 무료로 직접 신청할 수 있어요. 대행을 이유로 수수료·착수금을 받거나 보험 가입을 권하는 건 불법 부당개입일 수 있어요. 신고: 소상공인시장진흥공단 ☎1533-0100, 중소벤처기업진흥공단 ☎1811-3655</p></section>
- <h2>시기별로 챙길 돈</h2>${BIZCYC.map(([k,t,sub])=>{const l=cy.filter(x=>x.cycle==k);return l.length?`<h3 class="bz-h3">${t} <small>${sub}</small></h3>${l.map(card).join('')}`:''}).join('')}
- <section class="cardx bz-tax"><b>세금 신고도 시기가 정해져 있어요</b><p>1월 부가가치세 · 5월 종합소득세 · 7월 부가가치세 · 11월 중간예납. 기한을 넘기면 가산세가 붙어요.</p>${A('deadlines','hrow','<b>신고·신청 마감 달력 보기</b><small>휴대폰 캘린더에 한 번에 넣기</small>')}</section>
+ <div class="bz-tabs" role="tablist">${BIZTABS.map(([t,l])=>`<button type="button" role="tab" aria-selected="${tab==t}" class="${tab==t?'on':''}" onclick="bizTabSet('${t}')">${l}<small>${cnt(t)}</small></button>`).join('')}</div>
+ <div class="bzc-grid">${pick.map(card).join('')}</div>
+ <p class="bz-warn">정부 지원사업은 누구나 무료로 직접 신청할 수 있어요. "대신 받아 줄게요"라며 수수료·착수금을 받거나 보험 가입을 권하는 건 불법일 수 있어요. 신고 ☎1533-0100</p>
  <h2 id="bz-now">지금 신청할 수 있는 공고 <small>${L.length}건</small></h2>
- <p class="note" style="margin:0 0 8px">기업마당에 올라온 정부·지자체·기관 공고 중 소상공인 대상만 골랐어요. 매일 새벽 새로 받아 와요. 조건과 금액은 공고 원문에서 꼭 확인하세요.</p>
+ <p class="note" style="margin:0 0 8px">기업마당에 올라온 정부·지자체·기관 공고 중 소상공인 대상만 매일 새벽 골라 와요. 조건과 금액은 공고 원문에서 확인하세요.</p>
  <div class="fchips bz-chips" role="group" aria-label="지역 고르기">${regs.map(r=>`<button type="button" class="${bizR==r?'on':''}" onclick="bizSet('${r}')">${r}${r=='전체'?'':` ${L.filter(x=>x.r==r).length}`}</button>`).join('')}</div>
  <div class="bz-list">${list.length?list.map(row).join(''):'<p class="note">이 지역에 지금 신청할 수 있는 공고가 없어요. 전국 공고도 확인해 보세요.</p>'}</div>
- <h2>더 찾아보기</h2>${[['find','받을 돈 찾기','자영업·사장님 상황으로 보기'],['c-labor-cost','직원 인건비 계산기','4대보험 사업주 부담까지'],['c-card-fee','카드 수수료 계산기','입금액 미리 보기'],['benefits','마감 임박 혜택','정부 지원사업 전체']].map(([t,a,b])=>A(t,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <section class="cardx bz-tax"><p class="hct">세금 신고 시기</p><p>1월 부가가치세 · 5월 종합소득세 · 7월 부가가치세 · 11월 중간예납. 기한을 넘기면 가산세가 붙어요.</p>${A('deadlines','hrow','<b>신고·신청 마감 달력</b><small>휴대폰 캘린더에 한 번에 넣기</small>')}</section>
+ <h2>더 찾아보기</h2>${[['find','받을 돈 찾기','자영업·사장님 상황으로 보기'],['c-labor-cost','직원 인건비 계산기','4대보험 사업주 부담까지'],['c-card-fee','카드 수수료 계산기','입금액 미리 보기']].map(([t,a,b])=>A(t,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
  <section class="cardx" style="margin-top:14px"><p class="hct">공식 창구</p>${[['https://www.sbiz24.kr','소상공인24','소상공인 지원사업 신청'],['https://www.bizinfo.go.kr','기업마당','정부·지자체 지원사업 공고 모음'],['https://www.gov.kr','보조금24 (정부24)','내 조건에 맞는 정부 혜택 조회'],['https://www.work24.go.kr','고용24','고용 관련 지원금']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
 function monthPage(){const t=todayK(),now=monthPicks(),next=monthPicks(32,62);
  return `<h1 class="h1">이번 달 꼭 챙길 돈</h1><p class="lsub">${md(t)} 기준 · 앞으로 한 달 안에 마감되거나 시작하는 것만 모았어요</p>
@@ -1179,13 +1191,15 @@ const LINKS=[
 function linksPage(){return `<h1 class="h1">공식 사이트 바로가기</h1><p class="lsub">돈과 관련된 조회·신청은 공식 사이트에서 해요. 분야별로 모았어요</p>
  <div class="mcol mcol2">${LINKS.map(g=>`<section class="cardx hcard"><p class="hct">${g.t}</p>${g.items.map(([n,o,w,u,c])=>{const cc=c&&ALLC().find(x=>x.id==c);return `<div class="lkrow"><a class="lka" href="${u}" target="_blank" rel="noopener"><b>${n} <i aria-hidden="true">↗</i></b><small>${w}</small><em>${o}</em></a>${cc?A('c-'+cc.id,'lkc',`${cc.label.replace(/ 계산기$/,'')} 계산 ›`):''}</div>`}).join('')}</section>`).join('')}</div>
  <div class="fn bot"><p>주소는 2026년 11월 19일에 각 기관 사이트를 직접 열어 확인했어요. 받는돈은 개인정보를 받지 않고, 조회·신청은 모두 공식 사이트에서 해요.</p><p>문자·카톡으로 받은 링크 대신 위 주소로 직접 들어가세요.</p></div>${foot}`}
+let findMore=0;
 function findPage(){if(!findInit){findInit=1;findPick=findSel()}
  const sel=[...findPick],list=sel.length?BEN.filter(b=>b.tags.some(t=>findPick.has(t))):[];
- const chips=`<div class="fchips">${FINDT.map(([k,l])=>`<button type="button" class="${findPick.has(k)?'on':''}" onclick="findTg2('${k}')">${l}</button>`).join('')}</div>`;
+ const btn=([k,l])=>`<button type="button" class="${findPick.has(k)?'on':''}" aria-pressed="${findPick.has(k)}" onclick="findTg2('${k}')">${l}</button>`,main=FINDT.slice(0,5),rest=FINDT.slice(5),restOn=rest.filter(([k])=>findPick.has(k)).length;
+ const chips=`<p class="fq">지금 어떤 일을 하세요?</p><div class="fchips">${main.map(btn).join('')}</div><details class="fmore2"${restOn||findMore?' open':''} ontoggle="findMore=this.open"><summary>상황 더 고르기${restOn?` <b>${restOn}</b>`:''}<small>청년·결혼·월세·출산·육아·65세 이상 등</small></summary><div class="fchips">${rest.map(btn).join('')}</div></details>`;
  const body=!sel.length?`<p class="note" style="margin-top:14px">해당하는 걸 모두 눌러 보세요. 받을 수 있는 돈을 종류별로 모아 드려요.</p>`
   :list.length?BTYPE.map(([k,l])=>{const xs=list.filter(b=>b.type==k);return xs.length?`<h2>${l} <small>${xs.length}개</small></h2>${xs.map(benCard).join('')}`:''}).join('')
   :`<p class="note" style="margin-top:14px">고른 조건에 맞는 항목을 아직 준비하지 못했어요.</p>`;
- return `<h1 class="h1">받을 돈 찾기</h1>${A('check','dqcta','<b>🔎 질문 5개로 받을 돈 진단하기</b><small>나이·일·아이·집·형편만 고르면 맞는 돈을 골라 드려요 ›</small>')}<p class="note">또는 나에게 해당하는 걸 직접 고르세요 · 여러 개 가능</p>${chips}${body}
+ return `<h1 class="h1">받을 돈 찾기</h1>${A('check','dqcta','<b>🔎 질문 5개로 받을 돈 진단하기</b><small>나이·일·아이·집·형편만 고르면 맞는 돈을 골라 드려요 ›</small>')}<p class="note">또는 직접 고르세요 · 여러 개 가능</p>${chips}${body}
  <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
  ${sel.length&&supFor(sel).length?`<h2>지금 신청할 수 있는 혜택 <small>마감 임박순</small></h2>${supFor(sel).slice(0,5).map(supCard).join('')}${A('benefits','btn ghost allbtn','마감 임박 혜택 전체 보기 ›')}`:''}
  ${sel.length?`<div class="shr"><button type="button" class="btn" onclick="findShare()">카카오톡·문자로 공유</button><button type="button" class="btn ghost" onclick="findCopy(this)">링크 복사</button></div><input id="shurl" hidden readonly aria-label="공유 주소" style="width:100%;margin-top:8px">`:''}

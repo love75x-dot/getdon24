@@ -10,7 +10,14 @@
     "ben": "durunuri",
     "src": "정책브리핑 「K-희망사다리 두루누리 사회보험료」",
     "srcUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148943218",
-    "asof": "2025-05-19"
+    "asof": "2025-05-19",
+    "cat": "cost",
+    "amt": "보험료 80% 지원",
+    "one": "직원 10명 미만 가게가 새 직원을 쓰면 매달",
+    "fit": [
+      "staff"
+    ],
+    "st": "always"
   },
   {
     "id": "emp-insurance",
@@ -22,7 +29,15 @@
     "url": "https://www.sbiz24.kr",
     "src": "정책브리핑 「소상공인 고용보험료 지원」",
     "srcUrl": "https://m.korea.kr/news/policyNewsView.do?newsId=148959724",
-    "asof": "2026-02-20"
+    "asof": "2026-02-20",
+    "cat": "cost",
+    "amt": "고용보험료 최대 80%",
+    "one": "사장님 본인 고용보험료를 최대 5년간 돌려받아요",
+    "fit": [
+      "solo",
+      "staff"
+    ],
+    "st": "always"
   },
   {
     "id": "yellow-umbrella",
@@ -37,7 +52,14 @@
     "ben": "yellow-umbrella",
     "src": "노란우산 공식 누리집 「소득공제 안내」",
     "srcUrl": "https://www.8899.or.kr/cmnsCnts/view?menuId=C080301000",
-    "asof": "2026-11-26"
+    "asof": "2026-11-26",
+    "cat": "cost",
+    "amt": "연 최대 600만 원 소득공제",
+    "one": "매달 넣고 5월 종합소득세에서 공제받아요",
+    "fit": [
+      "all"
+    ],
+    "st": "always"
   },
   {
     "id": "voucher",
@@ -51,7 +73,16 @@
     "url": "https://www.sbiz24.kr",
     "src": "이투데이 「소상공인 경영안정 바우처 신청」(중기부 발표 인용)",
     "srcUrl": "https://www.etoday.co.kr/news/view/2554503",
-    "asof": "2026-02-09"
+    "asof": "2026-02-09",
+    "cat": "cost",
+    "amt": "최대 25만 원",
+    "one": "전기·가스요금, 4대 보험료에 쓰는 바우처",
+    "fit": [
+      "small"
+    ],
+    "st": "open",
+    "open": "2026-02-09",
+    "until": "2026-12-31"
   },
   {
     "id": "eitc",
@@ -66,7 +97,19 @@
     "ben": "eitc",
     "src": "정책브리핑 「근로·자녀장려금 기한 후 신청」",
     "srcUrl": "https://www.korea.kr/multi/visualNewsView.do?newsId=148974865",
-    "asof": "2026-11-03"
+    "asof": "2026-11-03",
+    "cat": "cost",
+    "amt": "최대 330만 원",
+    "one": "소득이 적은 사장님 가구에 주는 장려금",
+    "fit": [
+      "small"
+    ],
+    "st": "season",
+    "win": [
+      "05-01",
+      "05-31"
+    ],
+    "next": "2027년 5월"
   },
   {
     "id": "smart-store",
@@ -81,7 +124,16 @@
     "url": "https://www.sbiz24.kr",
     "src": "MTN 「소진공, 소상공인 스마트기술 도입 최대 70% 국비 지원」",
     "srcUrl": "https://news.mtn.co.kr/news-detail/2026082609104540592",
-    "asof": "2026-08-26"
+    "asof": "2026-08-26",
+    "cat": "store",
+    "amt": "최대 500만 원 (70%)",
+    "one": "키오스크·테이블오더·서빙로봇 들일 때",
+    "fit": [
+      "solo",
+      "staff"
+    ],
+    "st": "wait",
+    "next": "2027년 공고"
   },
   {
     "id": "online-sales",
@@ -96,7 +148,15 @@
     "url": "https://www.fanfandaero.kr",
     "src": "한국경제 「한유원, 2026년 소상공인 온라인판로 지원사업 모집」",
     "srcUrl": "https://www.hankyung.com/article/202603127104i",
-    "asof": "2026-03-12"
+    "asof": "2026-03-12",
+    "cat": "sales",
+    "amt": "최대 4개 항목 지원",
+    "one": "상세페이지·라이브커머스·SNS 마케팅",
+    "fit": [
+      "online"
+    ],
+    "st": "wait",
+    "next": "2027년 초 공고"
   },
   {
     "id": "birth-pay",
@@ -109,7 +169,14 @@
     "ben": "birth-pay-uninsured",
     "src": "고용노동부 「2026년 고용보험 미적용자 출산급여」",
     "srcUrl": "https://www.moel.go.kr/news/notice/noticeView.do?bbs_seq=20251201768",
-    "asof": "2025-12-31"
+    "asof": "2025-12-31",
+    "cat": "birth",
+    "amt": "150만 원",
+    "one": "고용보험 없는 1인 사장님이 출산하면",
+    "fit": [
+      "birth"
+    ],
+    "st": "always"
   },
   {
     "id": "hope-return",
@@ -121,6 +188,13 @@
     "url": "https://www.sbiz.or.kr/nhrp/intro/bizIntroduce.do",
     "src": "정책브리핑 「폐업 소상공인 재기, 점포 철거비 최대 600만 원 지원」",
     "srcUrl": "https://www.korea.kr/news/policyNewsView.do?newsId=148946818",
-    "asof": "2025-07-30"
+    "asof": "2025-07-30",
+    "cat": "crisis",
+    "amt": "철거비 최대 600만 원",
+    "one": "폐업할 때 철거비, 재창업·취업 지원",
+    "fit": [
+      "close"
+    ],
+    "st": "always"
   }
 ]
