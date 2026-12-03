@@ -830,3 +830,19 @@ header{transition:transform .22s ease}
 .fmore2>summary b{color:var(--navy)}
 .fmore2>summary small{order:2;width:100%;font-weight:400;font-size:12.5px;color:var(--mute)}
 .fmore2 .fchips{margin-top:6px}
+/* 공무원 월급 달력 (/gongmu/) */
+.gm-in label{display:block;font:600 14px var(--body);margin:10px 0 6px}.gm-in label:first-child{margin-top:0}.gm-in label small{font-weight:400;color:var(--mute);margin-left:4px}
+.gm-row{display:flex;align-items:center;gap:8px}.gm-row input{flex:1;min-width:0}
+.gm-in input,.gm-in select{width:100%;box-sizing:border-box;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:500 16px var(--body)}
+.gm-row span{color:var(--mute);font-size:14px}.gm-k{margin-top:12px}
+.gm-sum{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:14px 0 4px}.gm-sum div{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+.gm-sum small{display:block;color:var(--mute);font-size:12px;line-height:1.4}.gm-sum b{display:block;font-size:18px;margin-top:4px;color:var(--fg)}.gm-sum div:last-child b{color:#0B7A5A}
+.gm-cal{border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--card)}
+.gm-m{display:flex;gap:12px;padding:10px 12px;border-top:1px solid var(--line)}.gm-m:first-child{border-top:0}
+.gm-m.gm-on{border-left:4px solid #0B7A5A;padding-left:8px}
+.gm-mo{flex:0 0 38px;font:700 15px var(--body);color:var(--fg);padding-top:1px}.gm-m:not(.gm-on) .gm-mo{color:var(--mute);font-weight:500}
+.gm-it{flex:1;min-width:0}.gm-it p{margin:0 0 4px;display:grid;grid-template-columns:1fr auto;column-gap:8px}.gm-it p:last-child{margin:0}
+.gm-it b{font-size:14px}.gm-it small{grid-column:1;color:var(--mute);font-size:12px}.gm-it em{font-size:15px;grid-column:2;grid-row:1/3;align-self:center;font-style:normal;font-weight:700;color:#0B7A5A;white-space:nowrap}
+.gm-none small{color:var(--mute)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gm-sum div:last-child b,:root:not([data-theme="light"]) .gm-it em{color:#3fc79a}:root:not([data-theme="light"]) .gm-m.gm-on{border-left-color:#3fc79a}}
+:root[data-theme="dark"] .gm-sum div:last-child b,:root[data-theme="dark"] .gm-it em{color:#3fc79a}:root[data-theme="dark"] .gm-m.gm-on{border-left-color:#3fc79a}

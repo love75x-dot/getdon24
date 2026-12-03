@@ -1107,6 +1107,43 @@ function bizPage(){const cy=DATA.bizcyc||[],L=DATA.biz||[];
  <section class="cardx bz-tax"><p class="hct">세금 신고 시기</p><p>1월 부가가치세 · 5월 종합소득세 · 7월 부가가치세 · 11월 중간예납. 기한을 넘기면 가산세가 붙어요.</p>${A('deadlines','hrow','<b>신고·신청 마감 달력</b><small>휴대폰 캘린더에 한 번에 넣기</small>')}</section>
  <h2>더 찾아보기</h2>${[['find','받을 돈 찾기','자영업·사장님 상황으로 보기'],['c-labor-cost','직원 인건비 계산기','4대보험 사업주 부담까지'],['c-card-fee','카드 수수료 계산기','입금액 미리 보기']].map(([t,a,b])=>A(t,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
  <section class="cardx" style="margin-top:14px"><p class="hct">공식 창구</p>${[['https://www.sbiz24.kr','소상공인24','소상공인 지원사업 신청'],['https://www.bizinfo.go.kr','기업마당','정부·지자체 지원사업 공고 모음'],['https://www.gov.kr','보조금24 (정부24)','내 조건에 맞는 정부 혜택 조회'],['https://www.work24.go.kr','고용24','고용 관련 지원금']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
+// ── 공무원 월급 달력 (/gongmu/): 「공무원수당 등에 관한 규정」(시행 2026.10.2)에 날짜가 정해진 수당만.
+//    정근수당 제7조·별표2(1·7월, 근무연수별 10~50%, 가산금 매달), 명절휴가비 제18조의3(설·추석 60%), 정액급식비 제18조(월 16만), 연가보상비 제18조의5(6·12월, 86%×1/30) ──
+const GMY=[['2년 미만',10,3,3],['2년 이상 5년 미만',20,3,3],['5년 이상 6년 미만',25,5,4],['6년 이상 7년 미만',30,5,4],['7년 이상 8년 미만',35,5,5],['8년 이상 9년 미만',40,5,5],['9년 이상 10년 미만',45,5,5],['10년 이상 15년 미만',50,6,6],['15년 이상 20년 미만',50,8,8],['20년 이상 25년 미만',50,11,11],['25년 이상',50,13,13]];
+const GMHOL={2026:[['설날',2,17],['추석',9,25]],2027:[['설날',2,7],['추석',9,15]]};
+let gmS={p:'',y:'1',k:'g'};try{gmS=Object.assign(gmS,JSON.parse(localStorage.getItem('gd-gm')||'{}'))}catch(e){}
+function gmSet(k,v){gmS[k]=v;try{localStorage.setItem('gd-gm',JSON.stringify(gmS))}catch(e){}render()}
+function gmPage(){const t=todayK(),Y=+t.slice(0,4)+(+t.slice(5,7)>=11?1:0),hol=GMHOL[Y]||[],P=(+gmS.p||0)*1e4,[yl,rate,ga,gaM]=GMY[+gmS.y]||GMY[1],add=(gmS.k=='m'?gaM:ga)*1e4,has=P>0;
+ const geun=P*rate/100,hv=P*0.6,day=P*0.86/30,base=P+160000+add;
+ const W=x=>has?won(x):'—';
+ const ms=Array.from({length:12},(_,i)=>{const m=i+1,it=[];
+  if(m==1||m==7)it.push(['정근수당',`월봉급액의 ${rate}%`,geun]);
+  hol.filter(h=>h[1]==m).forEach(h=>it.push([`명절휴가비 (${h[0]})`,`${h[1]}월 ${h[2]}일 · 월봉급액의 60%`,hv]));
+  if(m==6||m==12)it.push(['연가보상비',m==6?'남은 연가가 10일 이상이면 5일분':'못 쓴 연가 일수만큼 (6월분 빼고)',null]);
+  return {m,it}});
+ const extra=geun*2+hv*hol.length;
+ const row=({m,it})=>`<div class="gm-m${it.some(x=>x[2])?' gm-on':''}"><span class="gm-mo">${m}월</span><div class="gm-it">${it.length?it.map(([a,b,c])=>`<p><b>${a}</b><small>${b}</small>${c!=null?`<em>${W(c)}</em>`:''}</p>`).join(''):'<p class="gm-none"><small>정해진 날 나오는 수당 없음 · 기본 월급만</small></p>'}</div></div>`;
+ return `<h1 class="h1">공무원 월급 달력</h1><p class="lsub">${Y}년 · 정근수당·명절휴가비처럼 정해진 달에 더 나오는 돈을 한눈에</p>
+ <section class="cardx gm-in"><label for="gm-p">내 월봉급액 <small>봉급표의 호봉 금액, 세전</small></label><div class="gm-row"><input id="gm-p" type="number" inputmode="numeric" placeholder="예: 250" value="${gmS.p}" onchange="gmSet('p',this.value)"><span>만원</span></div>
+ <label for="gm-y">근무연수</label><select id="gm-y" onchange="gmSet('y',this.value)">${GMY.map((g,i)=>`<option value="${i}"${+gmS.y==i?' selected':''}>${g[0]}</option>`).join('')}</select>
+ <div class="seg gm-k" role="group" aria-label="직종">${[['g','일반 공무원·경찰·소방'],['m','군인 (하사 이상)']].map(([k,l])=>`<button type="button" class="${gmS.k==k?'on':''}" onclick="gmSet('k','${k}')">${l}</button>`).join('')}</div>
+ <p class="note" style="margin:6px 0 0">월봉급액은 <a href="https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/" target="_blank" rel="noopener">인사혁신처 봉급표 ↗</a>에서 내 직급·호봉으로 찾을 수 있어요.</p></section>
+ ${has?`<div class="gm-sum"><div><small>매달 기본 (봉급 + 급식비 + 정근수당 가산금)</small><b>${won(base)}</b></div><div><small>${Y}년 정해진 달에 더 나오는 돈</small><b>+ ${won(extra)}</b></div></div>`:'<p class="note">월봉급액을 넣으면 달마다 금액이 나와요.</p>'}
+ <h2>달마다 더 나오는 돈</h2><div class="gm-cal">${ms.map(row).join('')}</div>
+ ${has?`<p class="note">연가보상비는 하루에 약 ${won(day)} (월봉급액 × 86% ÷ 30)이에요. 남은 연가 일수에 곱하면 돼요.</p>`:''}
+ <h2>매달 나오는 돈</h2>
+ <article class="must"><div class="mt"><b>정액급식비 월 16만 원</b></div><p>보수지급일마다 함께 나와요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제18조</small></article>
+ <article class="must"><div class="mt"><b>정근수당 가산금 · 내 근무연수면 월 ${gmS.k=='m'?gaM:ga}만 원</b></div><p>근무연수에 따라 매달 3만~10만 원이에요. 20년 이상 25년 미만은 1만 원, 25년 이상은 3만 원을 더 줘요. 군인은 5년 이상 7년 미만이 4만 원이고, 의무복무 3년 이하 군인은 받지 않아요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 별표2 (2025.1.3 개정)</small></article>
+ <h2>정해진 달에 나오는 돈</h2>
+ <article class="must"><div class="mt"><b>정근수당 · 1월과 7월</b></div><p>근무연수에 따라 월봉급액의 10%(2년 미만)부터 50%(10년 이상)까지예요. 1월분은 1월 1일 재직하고 전년도 7~12월에 1개월 이상 봉급을 받은 사람, 7월분은 7월 1일 재직하고 1~6월에 1개월 이상 받은 사람이 대상이에요. 새로 들어왔거나 휴직한 사람은 실제 근무한 개월 수만큼 줄어들고, 그 기간에 징계를 받으면 받지 못해요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제7조·별표2</small></article>
+ <article class="must"><div class="mt"><b>명절휴가비 · 설과 추석</b></div><p>설날과 추석에 각각 월봉급액의 60%예요. 보수지급일이나 명절 앞뒤 15일 안에서 기관장이 정한 날 나와요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제18조의3</small></article>
+ <article class="must"><div class="mt"><b>연가보상비 · 6월 말과 12월 말</b></div><p>못 쓴 연가를 돈으로 받아요. 하루치는 월봉급액 × 86% ÷ 30이에요. 6월 30일에는 남은 연가가 10일 이상인 사람에게 5일분, 12월 31일에는 그해 못 쓴 일수만큼에서 6월에 받은 만큼 빼고 줘요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제18조의5</small></article>
+ <article class="must"><div class="mt"><b>성과상여금 · 기관마다 달라요</b></div><p>근무성적에 따라 등급을 나눠 줘요. 언제, 어떻게 주는지는 소속 장관이 정해서 기관마다 달라요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제7조의2</small></article>
+ <h2>아이를 키우면</h2>
+ <article class="must"><div class="mt"><b>육아휴직수당</b></div><p>휴직 1~3개월은 월봉급액 100%(최대 250만 원), 4~6개월은 100%(최대 200만 원), 7개월째부터는 80%(최대 160만 원, 최소 70만 원)예요. 두 번째 휴직하는 부모와 한부모는 따로 정한 기준이 있어요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제11조의3</small></article>
+ <p class="note">세금·연금 기여금을 떼기 전 금액이에요. 직급보조비, 가족수당, 시간외근무수당, 경찰·소방·군인의 위험근무수당·특수업무수당처럼 사람마다 다른 수당은 넣지 않았어요. 정확한 금액은 소속 기관 급여 담당이나 급여명세서에서 확인하세요.</p>
+ <h2>더 챙겨 보기</h2>${[['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','세금 떼고 받는 돈'],['find','받을 돈 찾기','지원금·수당·환급금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <section class="cardx" style="margin-top:14px"><p class="hct">공식 자료</p>${[['https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/','인사혁신처 봉급표','2026년 공무원·군인 봉급표'],['https://www.law.go.kr/법령/공무원수당등에관한규정','공무원수당 등에 관한 규정','국가법령정보센터'],['https://www.geps.or.kr','공무원연금공단','연금 기여금·예상 연금 조회']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
 function monthPage(){const t=todayK(),now=monthPicks(),next=monthPicks(32,62);
  return `<h1 class="h1">이번 달 꼭 챙길 돈</h1><p class="lsub">${md(t)} 기준 · 앞으로 한 달 안에 마감되거나 시작하는 것만 모았어요</p>
  <h2>지금 챙길 것 <small>${now.length}개</small></h2>${now.map(mustCard).join('')||'<p class="note">한 달 안에 마감되는 항목이 없어요.</p>'}
@@ -1200,7 +1237,7 @@ function findPage(){if(!findInit){findInit=1;findPick=findSel()}
   :list.length?BTYPE.map(([k,l])=>{const xs=list.filter(b=>b.type==k);return xs.length?`<h2>${l} <small>${xs.length}개</small></h2>${xs.map(benCard).join('')}`:''}).join('')
   :`<p class="note" style="margin-top:14px">고른 조건에 맞는 항목을 아직 준비하지 못했어요.</p>`;
  return `<h1 class="h1">받을 돈 찾기</h1>${A('check','dqcta','<b>🔎 질문 5개로 받을 돈 진단하기</b><small>나이·일·아이·집·형편만 고르면 맞는 돈을 골라 드려요 ›</small>')}<p class="note">또는 직접 고르세요 · 여러 개 가능</p>${chips}${body}
- <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
+ <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
  ${sel.length&&supFor(sel).length?`<h2>지금 신청할 수 있는 혜택 <small>마감 임박순</small></h2>${supFor(sel).slice(0,5).map(supCard).join('')}${A('benefits','btn ghost allbtn','마감 임박 혜택 전체 보기 ›')}`:''}
  ${sel.length?`<div class="shr"><button type="button" class="btn" onclick="findShare()">카카오톡·문자로 공유</button><button type="button" class="btn ghost" onclick="findCopy(this)">링크 복사</button></div><input id="shurl" hidden readonly aria-label="공유 주소" style="width:100%;margin-top:8px">`:''}
  <p class="note" style="margin-top:16px">금액과 조건은 해마다 바뀌어요. 여기 정보는 각 항목의 기준일 기준이고, 실제로 받을 수 있는지는 공식 안내에서 확인하세요.</p>${A('b-gov-money-smishing','scam','⚠️ "지원금 신청하세요" 링크 문자는 사기예요. 구별법 보기 ›')}${foot}`}
@@ -1226,7 +1263,7 @@ const HCAT=[['직장인','연봉·퇴직금·실업급여','c-salary'],['알바'
 // 검색 대상: 계산기 + 글 + 주요 화면
 function searchIdx(){const c=ALLC().filter(x=>!x.hidden).map(x=>({to:'c-'+x.id,t:x.title,s:LEAD[x.id]||LEAD[TABAL[x.id]]||'',k:'계산기'}));
  const p=allPosts().map(x=>({to:x.id,t:x.t,s:x.e||'',k:'글'}));
- const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
+ const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
  const n=BEN.map(b=>({to:'n-'+b.id,t:b.name,s:(b.amount||'')+' '+(b.who||''),k:'받을 돈'}));
  return [...c,...n,...g,...p]}
 function hsearch(q,bid){const box=document.getElementById(bid||'hsr');if(!box)return;q=q.trim().toLowerCase();if(!q){if(bid=='gsr'){box.hidden=false;box.innerHTML=recentHtml(1)||'<p class="hsr-n">계산기, 받을 돈, 글 제목으로 찾아보세요.</p>'}else{box.hidden=true;box.innerHTML=''}return}
@@ -1270,7 +1307,7 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  deposit:'목돈을 맡기면 세금 떼고 만기에 얼마를 받는지 계산해요',savings:'매달 넣는 돈으로 세금 뗀 만기 수령액과 실제 이자를 계산해요',
  goal:'목표 금액을 모으려면 매달 얼마씩, 몇 년이 걸리는지 계산해요','goal-50m':'5천만원을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요','goal-100m':'1억을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요',
  loan:'대출 금액과 금리, 기간으로 매달 갚을 돈과 총 이자를 계산해요','prepay-fee':'대출을 일찍 갚을 때 내는 수수료를 계산해요',compound:'매달 넣는 돈에 이자가 붙어 몇 년 뒤 얼마가 되는지 계산해요',
- percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
+ percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
  'lotto-tax':'당첨금을 넣으면 세금 떼고 실제로 받는 돈을 알려 드려요','pension-tax':'연금복권 당첨금을 매달 세금 떼고 얼마 받는지 계산해요',
  'salary-compare':'두 회사 연봉을 넣고 실수령액 차이를 비교해요',insurance:'월급에서 빠지는 4대보험료를 항목별로 보여 드려요',
  severance:'최근 3개월 급여와 근속기간으로 퇴직금을 계산해요','annual-leave':'남은 연차를 돈으로 바꾸면 얼마인지 계산해요',
@@ -1313,10 +1350,10 @@ function moreHtml(id,g,S){const inTabs=new Set(S?S.ids:[]),L=ALLC().filter(c=>c.
 const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
  {g:'freelance',t:'프리랜서 계산기',ids:['freelance','tax-refund']},
  {g:'employer',t:'사업주 계산기',ids:['labor-cost','split-14h','daily-worker-tax','card-fee','vat']},
- {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
+ {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -1460,6 +1497,27 @@ LEGAL_BASIS['youth-future']='금융위원회 2026년 6월 22일 보도자료 「
 CALC_SRC['youth-future']=()=>'금융위원회 보도자료 (2026.6.22) 기준';
 HOWTO['jeonse-guarantee']={how:'부채비율 = (선순위 대출 + 전세보증금) ÷ (주택가격 × 90%)를 구하고, 보증금 구간·주택 유형·부채비율로 보증료율을 찾아요. 보증료 = 보증금 × 보증료율 × 계약일수 ÷ 365예요.',tips:['계약 기간의 절반이 지나기 전까지 신청해야 해요.','선순위 대출이 주택가격 × 90%의 절반을 넘으면 보증료가 10% 할증돼요.','빌라는 주택가격을 낮게 잡는 경우가 많아 한도가 부족할 수 있어요. 사전한도심사로 미리 확인하세요.']};
 HOWTO['youth-future']={how:'넣은 돈(최대 월 50만원 × 36개월)에 정부 기여금(6% 또는 12%)과 은행 이자를 더해요. 이자는 비과세라 세금을 떼지 않아요.',tips:['월 납입액은 자유롭게 바꿀 수 있지만, 기여금은 넣은 돈에 비례해요.','중도해지하면 기여금과 비과세 혜택을 못 받을 수 있어요.','금융위원회 예시(금리 7%, 일반형)로는 만기 약 2,110만원이에요.']};
+// ── 병사 월급·적금: 2026 군인 봉급표(공무원보수규정 별표13, 인사혁신처), 진급 최저복무기간(군인사법 시행규칙 제32조: 이병 2·일병 6·상병 6개월),
+//    복무기간(병역법 제18조: 육군·해병 18, 해군 20, 공군 21개월), 장병내일준비적금(정책브리핑 2025.2.20: 월 55만 원까지, 원금 100% 매칭, 비과세) ──
+const SOLP=[['이병',750000],['일병',900000],['상병',1200000],['병장',1500000]];
+calcs.push({id:'soldier-pay',label:'병사 월급·적금',title:'병사 월급·적금 계산기',group:'money',
+ disclaimerExtra:'진급 최저복무기간대로 진급한다고 보고 계산했어요. 진급심사에서 누락되면 그만큼 늦어져요. 적금 이자는 은행마다 달라 넣은 금리로 단리 계산했고, 매칭지원금은 만기까지 유지해야 받아요.',
+ fields:[{id:'mil',type:'seg',label:'군 (복무 개월)',options:[{value:'18',label:'육군·해병 18'},{value:'20',label:'해군 20'},{value:'21',label:'공군 21'}]},
+  {id:'m',label:'적금 월 납입액',unit:'원',placeholder:'예: 550000',hint:'두 은행에 나눠 한 사람이 월 최대 55만 원까지 넣어요.'},
+  {id:'n',label:'적금 넣는 개월 수',unit:'개월',placeholder:'예: 18',hint:'입대 후 바로 가입하면 복무 기간과 같아요. 남은 복무가 1개월 이상이어야 가입할 수 있어요.'},
+  {id:'rate',label:'적금 금리',unit:'%',placeholder:'예: 5',hint:'은행 상품마다 달라요. 정책브리핑은 연 5% 수준이라고 안내했어요.'}],
+ run(v){const S=+v.mil||18,mon=[2,6,6,S-14],M=Math.min(+v.m||0,55e4),n=Math.min(+v.n||S,24),r=(+v.rate||0)/100;
+  const pay=SOLP.map(([k,p],i)=>[k,p,mon[i]]),tot=pay.reduce((s,[,p,k])=>s+p*k,0);
+  const paid=M*n,match=paid,it=Math.floor(savInt(M,r,n,'s')),sav=paid+match+it;
+  return{main:M?`전역할 때 적금 ${won(sav)}`:`복무 기간 월급 합계 ${won(tot)}`,sub:[['계급별 월급 (2026년)',null],...pay.map(([k,p,m])=>[`${k} (${m}개월)`,`월 ${won(p)}`]),['복무 기간 월급 합계',won(tot)],
+   ...(M?[['장병내일준비적금',null],[`넣은 돈 (${n}개월)`,won(paid)],['정부 매칭지원금 (100%)','+ '+won(match)],['이자 (비과세)','+ '+won(it)],['전역할 때 받는 돈',won(sav)],
+    ['적금 빼고 매달 남는 월급',null],...pay.map(([k,p])=>[k,won(Math.max(p-M,0))])]:[]),
+   ...(+v.m>55e4?[['한 사람이 월 55만 원까지만 넣을 수 있어서 55만 원으로 계산했어요.','']]:[]),
+   ['병 봉급에는 소득세가 붙지 않아요. 2027년 봉급은 확정되면 고쳐 둘게요.','']]}}});
+CALC_FAQ['soldier-pay']=[{q:'병장 월급은 얼마예요?',a:'2026년 군인 봉급표로 병장 150만 원, 상병 120만 원, 일병 90만 원, 이병 75만 원이에요.'},{q:'진급은 언제 해요?',a:'군인사법 시행규칙의 진급 최저복무기간은 이병 2개월, 일병 6개월, 상병 6개월이에요. 이 기간이 지나도 진급심사를 통과해야 진급해요. 누락되면 늦어질 수 있어요.'},{q:'장병내일준비적금은 얼마까지 넣어요?',a:'은행 한 곳에 월 30만 원, 한 사람이 두 곳에 나눠 월 55만 원까지예요. 만기까지 유지하면 넣은 원금만큼(100%) 정부 매칭지원금을 더 받아요.'},{q:'적금 이자에 세금이 붙나요?',a:'아니요. 장병내일준비적금 이자는 비과세예요.'},{q:'어디서 가입해요?',a:'복무 중에 취급 은행(앱이나 부대 안 은행)에서 가입해요. 가입 조건과 은행별 금리는 각 은행과 국방부 안내를 확인하세요.'}];
+LEGAL_BASIS['soldier-pay']='병 월급은 인사혁신처 2026년 군인 봉급표(「공무원보수규정」 별표13), 진급 시기는 「군인사법 시행규칙」 제32조 진급 최저복무기간(이병 2·일병 6·상병 6개월), 복무 기간은 「병역법」 제18조, 적금은 정책브리핑(2025.2.20) 장병내일준비적금 안내(월 55만 원 한도, 원금 100% 매칭, 비과세)를 따랐어요.';
+CALC_SRC['soldier-pay']=()=>'2026년 군인 봉급표 · 군인사법 시행규칙 · 정책브리핑(2025.2.20) 기준';
+HOWTO['soldier-pay']={how:'계급별 월급(이병 75만·일병 90만·상병 120만·병장 150만 원)에 그 계급으로 지내는 개월 수를 곱해 더해요. 적금은 넣은 돈에 같은 금액의 정부 매칭지원금과 이자를 더해요.',tips:['진급심사에서 누락되면 낮은 계급 월급을 더 오래 받아요.','매칭지원금은 만기(전역)까지 유지해야 받아요. 중간에 깨면 못 받을 수 있어요.','월 55만 원을 넣으면 이병 때는 월급에서 20만 원만 남아요. 계급별로 남는 돈을 보고 정하세요.']};
 // 예시: 기본값으로 실제로 계산한 결과 (숫자를 손으로 적지 않아 틀릴 일이 없다)
 function exampleHtml(id){const c=calcs.find(x=>x.id==id);if(!c)return '';const v={};c.fields.forEach(f=>v[f.id]=ex(f));let r;try{r=c.run(v)}catch(e){return ''}
  if(!r||!/\d/.test(String(r.main)))return '';
@@ -1535,7 +1593,7 @@ function postMore(s){const all=allPosts(),i=all.findIndex(p=>p.id=='b-'+s);if(i<
 function lotSwitch(k){return `<nav class="lsw" aria-label="복권 종류">${A('lotto',k=='lotto'?'on':'','로또 6/45')}${A('pension',k=='pension'?'on':'','연금복권720+')}</nav>`}
 function lotto(){const seg=`<div class="chips" style="margin-top:12px">${[['win','당첨번호'],['place','지역·명당'],['gen','번호뽑기']].map(([k,l])=>`<button class="${k==lottoF?'on':''}" onclick="lottoF='${k}';render()">${l}</button>`).join('')}</div>`;
  return lotSwitch('lotto')+seg+(lottoF=='place'?place():lottoF=='gen'?gen():lottoWin())}
-function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
+function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c=='gongmu'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
 
 function tabsHtml(){return TABS.map(([k,i,l])=>`<a href="${pathOf(k)}"${k==tabOf(cur)?' class="on" aria-current="page"':''}>${l}</a>`).join('')}
 // 계산기 외 화면: 맨 바깥 h2 로 시작하는 구역을 흰 카드로 감싼다 (계산기와 같은 모양)
@@ -1549,7 +1607,7 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  if(cur.startsWith('b-'))v=v.replace('<article class="art"','<article class="art cardx"');
  if(PAGES[cur])v=v.replace('<div class="art">','<div class="art cardx">');
  return tabOf(cur)=='lotto'?v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"'):v}
-function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
+function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 function render(){document.getElementById('tabs').innerHTML=tabsHtml();
  const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
