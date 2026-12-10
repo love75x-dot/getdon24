@@ -919,3 +919,15 @@ header{transition:transform .22s ease}
 .rt-c{margin:0;padding:4px 14px 8px;font-size:13px;line-height:1.55;color:var(--fg);white-space:pre-line}.rt-c b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
 .rt-src{font-size:12px}
 .gp-k button{white-space:nowrap;padding-left:4px;padding-right:4px;font-size:14px;min-width:0}
+/* 정부24 혜택 목록 (/find/) */
+.gvf{display:flex;gap:8px;margin:4px 0 10px}.gvf select{flex:1;min-width:0;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--fg);font:500 15px var(--body)}
+.gvl{border-top:1px solid var(--line)}
+.gvr{display:flex;flex-direction:column;gap:3px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}
+.gvr b{font-size:15.5px;line-height:1.4}.gvr small{font-size:13px;color:var(--text2);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.gvr em{font-style:normal;font-size:12px;color:var(--mute)}
+.gvr:hover b{color:var(--navy)}
+.gvt{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.gvt:empty{display:none}
+.gvb{font-size:11.5px;font-weight:700;padding:2px 7px;border-radius:6px;background:var(--soft);color:var(--text2)}.gvb.hot{background:#fde8e8;color:#c62828}.gvb.ok{background:var(--soft-acc);color:var(--navy)}.gvb.ln{background:#fff4e0;color:#a15c00}
+.gvy{font-size:11.5px;color:var(--mute)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gvb.hot{background:#4a1f1f;color:#ff9b9b}:root:not([data-theme="light"]) .gvb.ln{background:#3d2e14;color:#ffc46b}}
+:root[data-theme="dark"] .gvb.hot{background:#4a1f1f;color:#ff9b9b}:root[data-theme="dark"] .gvb.ln{background:#3d2e14;color:#ffc46b}
+.gvsrc{font-size:12px;margin-top:10px}

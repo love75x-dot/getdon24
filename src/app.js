@@ -1299,6 +1299,21 @@ const fico=k=>`<svg viewBox="0 0 24 24" width="24" height="24" fill="none" strok
 const fRow=b=>A('n-'+b.id,'fpr',`<span class="fpn"><b>${b.name}</b><small>${(b.who||'').split(/\. |, /)[0]}</small></span><em>${(b.amount||'').split(/ · | \(|, /)[0]}</em>`);
 function findSearch(v){findQ=v;const box=document.getElementById('fsr');if(!box)return;const q=v.trim().toLowerCase();if(!q){box.innerHTML='';return}
  const xs=BEN.filter(b=>(b.name+' '+(b.who||'')+' '+(b.amount||'')).toLowerCase().includes(q));box.innerHTML=xs.length?`<div class="fplist">${xs.slice(0,10).map(fRow).join('')}</div>`:'<p class="note">찾는 항목이 없어요. 아래 상황을 눌러 보세요.</p>'}
+// ── 정부24 혜택 목록 (/find/ 에서 상황을 고르면 아래에). 자료: 행정안전부 공공서비스(혜택) 정보, 빌드 때 dist/data/gov/{지역}.json 으로 나눔 ──
+const GVR=[['nat','전국'],['seoul','서울'],['busan','부산'],['daegu','대구'],['incheon','인천'],['jngj','전남·광주'],['daejeon','대전'],['ulsan','울산'],['sejong','세종'],['gyeonggi','경기'],['gangwon','강원'],['chungbuk','충북'],['chungnam','충남'],['jeonbuk','전북'],['gyeongbuk','경북'],['gyeongnam','경남'],['jeju','제주']];
+let gvR='nat',gvF='',gvN=20,gvD={},gvL={};try{gvR=localStorage.getItem('gd-gvr')||'nat'}catch(e){}
+function gvGet(k){if(gvD[k]||gvL[k]||typeof fetch=='undefined'||typeof window=='undefined'||window.__PRERENDER)return;gvL[k]=1;fetch('/data/gov/'+k+'.json').then(r=>r.ok?r.json():{items:[]}).then(j=>{gvD[k]=j}).catch(()=>{gvD[k]={items:[]}}).finally(()=>{gvL[k]=0;if(cur=='find')render()})}
+function gvLoad(){if(!findPick.size)return;gvGet('nat');if(gvR!='nat')gvGet(gvR)}
+function gvSet(k,v){if(k=='r'){gvR=v;try{localStorage.setItem('gd-gvr',v)}catch(e){}}if(k=='f')gvF=v;gvN=20;render()}
+function gvHtml(sel){const ks=gvR=='nat'?['nat']:[gvR,'nat'];if(ks.some(k=>!gvD[k]))return `<section class="cardx gv"><h2>정부24 혜택 더 보기</h2><p class="note">정부24 혜택 목록을 불러오는 중이에요…</p></section>`;
+ const t=todayK(),all=ks.flatMap(k=>gvD[k].items),hit=all.filter(x=>x.t.some(k=>sel.includes(k))),fs=[...new Set(hit.map(x=>x.f).filter(Boolean))].sort(),xs=gvF?hit.filter(x=>x.f==gvF):hit;
+ const badge=x=>x.e?(()=>{const d=Math.round((new Date(x.e)-new Date(t))/864e5);return `<span class="gvb${d<=14?' hot':''}">${+x.e.slice(5,7)}/${+x.e.slice(8)} 마감</span>`})():x.dl?'<span class="gvb ok">언제든 신청</span>':'';
+ const row=x=>`<a class="gvr" href="${x.u}" target="_blank" rel="noopener"><span class="gvt">${badge(x)}${x.l?'<span class="gvb ln">대출</span>':''}${x.ty?`<span class="gvy">${x.ty.split('||').join(' · ')}</span>`:''}</span><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}<em>${x.o} ↗</em></a>`;
+ const at=(gvD.nat&&gvD.nat.at)||'';
+ return `<section class="cardx gv"><h2>정부24 혜택 더 보기 <small>${xs.length.toLocaleString()}가지</small></h2>
+ <div class="gvf"><select aria-label="지역" onchange="gvSet('r',this.value)">${GVR.map(([k,l])=>`<option value="${k}"${k==gvR?' selected':''}>${k=='nat'?l:l+' + 전국'}</option>`).join('')}</select><select aria-label="주제" onchange="gvSet('f',this.value)"><option value="">모든 주제</option>${fs.map(f=>`<option${f==gvF?' selected':''}>${f}</option>`).join('')}</select></div>
+ ${xs.length?`<div class="gvl">${xs.slice(0,gvN).map(row).join('')}</div>${xs.length>gvN?`<button type="button" class="btn ghost allbtn" onclick="gvN+=30;render()">더 보기 (${(xs.length-gvN).toLocaleString()}가지 남음)</button>`:''}`:'<p class="note">이 조건에 맞는 혜택이 없어요. 지역이나 주제를 바꿔 보세요.</p>'}
+ <p class="note gvsrc">자료: 행정안전부 「대한민국 공공서비스(혜택) 정보」(정부24) · ${at} 받아옴. 대상·금액·기한은 기관이 바꿀 수 있으니 신청 전에 정부24 원문을 꼭 확인하세요. 받는돈은 개인정보를 받지 않고, 신청은 정부24·해당 기관에서 해요.</p></section>`}
 function findPage(){if(!findInit){findInit=1;findPick=findSel()}
  const sel=[...findPick],list=sel.length?BEN.filter(b=>b.tags.some(t=>findPick.has(t))):[],lab=Object.fromEntries(FINDT);
  const card=k=>{const xs=BEN.filter(b=>b.tags.includes(k)),on=findPick.has(k);return `<button type="button" class="fcard${on?' on':''}" aria-pressed="${on}" onclick="findTg2('${k}')">${fico(k)}<b>${FSHORT[k]||lab[k]}</b><small>${xs.length}가지</small></button>`};
@@ -1307,9 +1322,10 @@ function findPage(){if(!findInit){findInit=1;findPick=findSel()}
  const body=!sel.length?`<h2>많이 찾는 받을 돈</h2><div class="fplist">${pop.map(fRow).join('')}</div>`
   :list.length?`<div class="fsel"><span>${sel.map(k=>lab[k]).join(' · ')} <b>${list.length}가지</b></span><button type="button" onclick="findPick.clear();findTg2('')">모두 지우기</button></div>`+BTYPE.map(([k,l])=>{const xs=list.filter(b=>b.type==k);return xs.length?`<h2>${l} <small>${xs.length}개</small></h2>${xs.map(benCard).join('')}`:''}).join('')
   :`<p class="note" style="margin-top:14px">고른 조건에 맞는 항목을 아직 준비하지 못했어요.</p>`;
+ const gov=sel.length?gvHtml(sel):'';
  return `<h1 class="h1">받을 돈 찾기</h1><p class="lsub">나라에서 주는 돈·수당·환급금 ${BEN.length}가지 · 내 상황을 눌러 보세요(여러 개 가능)</p>
  <div class="fsearch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" placeholder="이름으로 찾기 (예: 부모급여, 월세)" aria-label="받을 돈 이름으로 찾기" value="${findQ.replace(/"/g,'&quot;')}" oninput="findSearch(this.value)"></div><div id="fsr"></div>
- ${grid}${A('check','fdq','<b>잘 모르겠다면 질문 5개로 진단하기</b><small>나이·일·아이·집·형편만 고르면 골라 드려요 ›</small>')}${body}
+ ${grid}${A('check','fdq','<b>잘 모르겠다면 질문 5개로 진단하기</b><small>나이·일·아이·집·형편만 고르면 골라 드려요 ›</small>')}${body}${gov}
  <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','지원금 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['gpay','공무원 봉급표','2026 호봉별 봉급·2027 예상'],['rates','예금·적금 금리 비교','은행·저축은행 금리 높은 순'],['hidden','잠자는 내 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
  ${sel.length&&supFor(sel).length?`<h2>지금 신청할 수 있는 혜택 <small>마감 임박순</small></h2>${supFor(sel).slice(0,5).map(supCard).join('')}${A('benefits','btn ghost allbtn','마감 임박 혜택 전체 보기 ›')}`:''}
  ${sel.length?`<div class="shr"><button type="button" class="btn" onclick="findShare()">카카오톡·문자로 공유</button><button type="button" class="btn ghost" onclick="findCopy(this)">링크 복사</button></div><input id="shurl" hidden readonly aria-label="공유 주소" style="width:100%;margin-top:8px">`:''}
@@ -1757,7 +1773,7 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';return sn?`<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`:v}
 function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,gpay:gpPage,rates:ratesPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 function render(){document.getElementById('tabs').innerHTML=tabsHtml();
- const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));if(cur=='rates')rtLoad();tick()}
+ const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));if(cur=='rates')rtLoad();if(cur=='find')gvLoad();tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
 function tick(){const lt=nextAt(6,20,35),pt=nextAt(4,19,5),set=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};set('cd',lt);set('cdp',pt)}
 if(!window.__PRERENDER){if(cur=='check')dqLoad();setInterval(tick,1000);render();hdrInit()}

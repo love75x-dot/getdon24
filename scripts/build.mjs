@@ -603,6 +603,61 @@ await emit('privacy', { title: `개인정보처리방침 | ${site}`, desc: '받�
 }
 
 // sitemap, robots, ads.txt, 캐시 설정
+
+// ── 정부24 혜택(행정안전부 공공서비스 정보, data/gov24/services.json) → 지역별 조각 파일 dist/data/gov/{지역}.json ──
+// 상황 태그는 지원조건 코드(JA)로 정한다. 한 묶음(직업·가구·소득)이 전부 Y 면 '누구나'라서 태그를 붙이지 않는다.
+const GOV_SIDO = [['seoul', /서울/], ['busan', /부산/], ['daegu', /대구/], ['incheon', /인천/], ['jngj', /전남광주|전라남도|전남|광주광역시/], ['daejeon', /대전/], ['ulsan', /울산/], ['sejong', /세종/], ['gyeonggi', /경기/], ['gangwon', /강원/], ['chungbuk', /충청북도|충북/], ['chungnam', /충청남도|충남/], ['jeonbuk', /전북|전라북도/], ['gyeongbuk', /경상북도|경북/], ['gyeongnam', /경상남도|경남/], ['jeju', /제주/]];
+function govTags(x) {
+  const j = x.ja || {}, Y = (k) => j[k] === 'Y', t = [];
+  const OCC = ['JA0313', 'JA0314', 'JA0315', 'JA0316', 'JA0317', 'JA0318', 'JA0319', 'JA0320', 'JA0322', 'JA0326', 'JA0327', 'JA0328', 'JA0329', 'JA0330'];
+  const HH = ['JA0401', 'JA0402', 'JA0403', 'JA0404', 'JA0410', 'JA0411', 'JA0412', 'JA0413', 'JA0414'], INC = ['JA0201', 'JA0202', 'JA0203', 'JA0204', 'JA0205'], LIFE = ['JA0301', 'JA0302', 'JA0303'];
+  // 직업 코드가 절반 넘게 Y 면 '대부분 누구나'로 보고 직업 태그를 붙이지 않는다
+  if (OCC.filter(Y).length <= 6) {
+    if (Y('JA0326')) t.push('worker');
+    if (Y('JA0327')) t.push('jobless');
+    if (['JA0317', 'JA0318', 'JA0319', 'JA0320'].some(Y)) t.push('student');
+    if (['JA0313', 'JA0314', 'JA0315', 'JA0316'].some(Y)) t.push('farmer');
+    if (Y('JA0328')) t.push('disabled');
+  }
+  if (HH.filter(Y).length <= 4) { if (Y('JA0403')) t.push('single'); if (Y('JA0412')) t.push('renter'); }
+  if (!INC.every(Y) && (Y('JA0201') || Y('JA0202')) && !Y('JA0205')) t.push('low');
+  if (LIFE.some(Y) && !LIFE.concat('JA0322').every(Y)) t.push('preg');
+  const a0 = j.JA0110 === '' || j.JA0110 == null ? null : +j.JA0110, a1 = j.JA0111 === '' || j.JA0111 == null ? null : +j.JA0111;
+  if (a0 != null && a1 != null && !isNaN(a0) && !isNaN(a1)) {
+    if (a0 >= 15 && a1 <= 39 && a1 - a0 <= 25) t.push('youth');
+    if (a0 >= 60) t.push('senior');
+    if (a1 <= 12) t.push('parent');
+  }
+  if (['JA1101', 'JA1102', 'JA1103'].some(Y)) t.push('self');
+  if (/신혼|결혼|혼인/.test(x.n)) t.push('newlywed');
+  return t;
+}
+async function writeGov() {
+  const f = join(ROOT, 'data/gov24/services.json');
+  if (!existsSync(f)) return null;
+  const G = JSON.parse(await readFile(f, 'utf8'));
+  const by = {}, cnt = {};
+  for (const x of G.items) {
+    if (x.e && x.e < TODAY) continue; // 신청기한이 지난 것은 뺀다
+    const nat = x.ot === '중앙행정기관' || x.ot === '공공기관';
+    const rk = nat ? 'nat' : (GOV_SIDO.find(([, re]) => re.test(x.o)) || [''])[0];
+    if (!rk) continue; // 지역을 알 수 없는 지역 기관 항목은 목록에서 뺀다
+    const t = govTags(x);
+    const loan = /대출|융자|신용보증|특례보증|보증부/.test(x.n + ' ' + x.c) && !/보증료|보증금 반환/.test(x.n);
+    const it = { n: x.n, s: (x.p || x.c || '').slice(0, 90), o: x.o, f: x.f, ty: x.ty, e: x.e || '', dl: /상시/.test(x.dl) ? '상시' : '', u: x.u, t, l: loan ? 1 : 0 };
+    (by[rk] = by[rk] || []).push(it);
+    for (const k of t) { cnt[rk] = cnt[rk] || {}; cnt[rk][k] = (cnt[rk][k] || 0) + 1; }
+  }
+  await rm(join(DIST, 'data/gov'), { recursive: true, force: true });
+  await mkdir(join(DIST, 'data/gov'), { recursive: true });
+  for (const [k, v] of Object.entries(by)) {
+    v.sort((a, b) => (a.e || '9999').localeCompare(b.e || '9999'));
+    await writeFile(join(DIST, `data/gov/${k}.json`), JSON.stringify({ at: G.at, items: v }));
+  }
+  return { at: G.at, regions: Object.keys(by), cnt, total: Object.values(by).reduce((s, v) => s + v.length, 0) };
+}
+const GOV = await writeGov();
+if (GOV) console.log(`정부24 혜택: ${GOV.total}건 (${GOV.at} 받아옴)`);
 await writeFile(join(DIST, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${pages.map(([r, d]) => `<url><loc>${SITE}${pathOf(r)}</loc><lastmod>${d}</lastmod></url>`).join('\n')}\n</urlset>\n`);
 await writeFile(join(DIST, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${SITE}/sitemap.xml\n`);
 if (config.adsenseClient) await writeFile(join(DIST, 'ads.txt'), `google.com, ${config.adsenseClient.replace(/^ca-/, '')}, DIRECT, f08c47fec0942fa0\n`);
