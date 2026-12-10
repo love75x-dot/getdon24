@@ -871,8 +871,10 @@ header{transition:transform .22s ease}
 .fsel b{color:var(--navy)}.fsel button{border:0;background:none;color:var(--mute);font:500 13px var(--body);cursor:pointer;text-decoration:underline;white-space:nowrap}
 /* 왼쪽 메뉴: PC 는 계산기 화면처럼 왼쪽 고정, 휴대폰은 ☰ 로 여는 서랍 */
 .hmenu{display:none;border:0;background:none;color:var(--fg);padding:8px;margin:0 4px 0 -8px;cursor:pointer;line-height:0}
-.snav .sng{margin:12px 0 4px;padding:0 10px;font-size:12px;font-weight:700;color:var(--text2)}.snav .sng:first-child{margin-top:0}
-.snav a{display:block;padding:9px 10px;border-radius:8px;font-size:14.5px;color:var(--fg);text-decoration:none}
+.snav .sng{border:0;margin:0;padding:0;background:none}.snav .sng+.sng{border-top:1px solid var(--line);margin-top:6px;padding-top:6px}
+.snav summary{list-style:none;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;font-size:13px;font-weight:700;color:var(--text2);cursor:pointer;border-radius:8px}.snav summary::-webkit-details-marker{display:none}.snav summary:hover{background:var(--panel)}
+.snav summary svg{transition:transform .15s;flex:none}.snav details:not([open]) summary svg{transform:rotate(-90deg)}.snav details[open] summary{color:var(--navy)}
+.snav a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;font-size:14.5px;color:var(--fg);text-decoration:none}
 .snav a:hover{background:var(--panel)}.snav a.on{background:var(--soft-acc);color:var(--navy);font-weight:700}
 .snbg{display:none}
 @media (max-width:1023.98px){
@@ -903,3 +905,4 @@ header{transition:transform .22s ease}
 .gp-t2 tbody th{position:static}
 
 @media (max-width:520px){.gp-s{font-size:13.5px}.gp-s th,.gp-s td{padding:9px 7px}}
+.snav a svg{flex:none;color:var(--mute)}.snav a.on svg,.snav a:hover svg{color:var(--navy)}
