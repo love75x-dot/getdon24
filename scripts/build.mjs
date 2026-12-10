@@ -529,9 +529,14 @@ await emit('gongmu', { title: `공무원 월급 달력 - 정근수당·명절휴
 await emit('2027', { title: `2027년 달라지는 돈 - 최저임금·기초연금·아동수당 확정·정부안 정리 | ${site}`, desc: '2027년 최저임금 10,700원, 생계급여, 기초연금 3단계, 아동수당 20만 원 개편안, 월세 세액공제 한도까지. 확정된 것과 정부안을 나눠 공식 근거와 함께 정리했어요.' });
 await emit('lmap', { title: `로또 1등 지도 - 시군구별 1등 판매점 | ${site}`, desc: `${places.from}회부터 ${places.to}회까지 로또 1등이 나온 판매점을 시·도, 시·군·구 지도로 모았어요. 지역을 누르면 그곳 1등 판매점을 볼 수 있어요.` }, L.date);
 await emit('all', { title: `로또 전체 회차 당첨번호 1회~${L.round}회 | ${site}`, desc: `로또 6/45 1회부터 ${L.round}회까지 모든 회차의 당첨번호와 보너스 번호를 한눈에 볼 수 있어요.` }, L.date);
+// 검색에는 최근 1년(52회)만 보이게 한다. 그보다 오래된 회차는 페이지·주소는 그대로 두고 noindex + 사이트맵 제외
+// (자동 생성 회차 페이지가 사이트맵의 대부분을 차지해 사이트 전체가 '얇은 페이지 위주'로 보이지 않게, 2026-12-10)
+const DRAW_INDEX_KEEP = 52;
+const drawIdxFrom = Math.max(...draws.map((d) => d.round)) - DRAW_INDEX_KEEP + 1;
 for (const d of draws) {
   const [prize, win] = d.ranks[0];
   await emit(`draw${d.round}`, {
+    noindex: d.round < drawIdxFrom,
     title: `로또 ${d.round}회 당첨번호 ${nums(d)} + ${d.bonus} | ${site}`,
     desc: `${d.date} 추첨 로또 ${d.round}회 당첨번호는 ${nums(d)}, 보너스 ${d.bonus}. ${win ? `1등 ${win}명, 1인당 ${won(prize)}.` : '1등 당첨자 없음.'} 번호 합계, 홀짝, 구간 분석까지 정리했어요.`,
   }, d.date);
@@ -605,4 +610,4 @@ await writeFile(join(DIST, '_redirects'), '/calc/freelance-reverse/ /calc/freela
 await writeFile(join(DIST, '_headers'), `/*\n  Cache-Control: public, max-age=0, must-revalidate\n/deadlines.ics\n  Content-Type: text/calendar; charset=utf-8\n/assets/*\n  ! Cache-Control\n  Cache-Control: public, max-age=31536000, immutable\n/*.png\n  ! Cache-Control\n  Cache-Control: public, max-age=86400\n`);
 await writeFile(join(DIST, 'rss.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0"><channel><title>받는돈 정보 게시판</title><link>${SITE}/blog/</link><description>급여·세금·복권 정보글</description>\n${posts.slice(0, 30).map((p) => `<item><title>${esc(p.title)}</title><link>${SITE}${pathOf('b-' + p.slug)}</link><guid>${SITE}${pathOf('b-' + p.slug)}</guid><pubDate>${new Date(p.date + 'T09:00:00+09:00').toUTCString()}</pubDate><description>${esc(p.excerpt)}</description></item>`).join('\n')}\n</channel></rss>\n`);
 
-console.log(`완료 (${TODAY} 기준): 페이지 ${pages.length}개 · 계산기 ${calcs.length} · 로또 ${draws.length}회 · 연금복권 ${pen.length}회 · 글 ${posts.length}개`);
+console.log(`완료 (${TODAY} 기준): 사이트맵 페이지 ${pages.length}개 · 계산기 ${calcs.length} · 로또 ${draws.length}회 · 연금복권 ${pen.length}회 · 글 ${posts.length}개`);
