@@ -211,6 +211,7 @@ function pathOf(t) {
 // 계산기별 검색 설명 (검색 결과·카톡 미리보기에 나오는 문장)
 const CALC_DESC = {
   'jeonse-guarantee': '전세보증금, 주택가격, 선순위 대출을 넣으면 HUG 전세보증보험(전세보증금반환보증) 보증료와 부채비율, 할인 금액을 계산해요.',
+  'yearend': '2026년분 연말정산(2027년 1~2월)에서 얼마나 돌려받을지 계산해요. 총급여, 카드 사용액, 연금저축·IRP, 월세, 의료비, 자녀를 넣으면 결정세액과 환급액을 단계별로 보여 줘요.',
   'soldier-pay': '2026년 병 월급(이병 75만·일병 90만·상병 120만·병장 150만 원)과 장병내일준비적금 매칭지원금 100%, 이자까지 전역할 때 받는 돈을 계산해요. 육군·해군·공군 복무기간별로 보여 드려요.',
   'youth-future': '청년미래적금에 매달 넣는 돈과 금리를 넣으면 3년 뒤 정부 기여금(6%·12%)과 비과세 이자까지 만기에 받는 돈을 계산해요.',
   brokerage: '매매·전세·월세 금액을 넣으면 받을 수 있는 최대 중개보수(복비)와 상한요율을 계산해요. 월세 환산(×100, ×70)과 오피스텔 요율까지 반영해요.',
@@ -253,6 +254,7 @@ const CALC_DESC = {
 const CALC_SEO = {
   'jeonse-guarantee': '전세보증보험 보증료 계산기 - HUG 반환보증',
   'youth-future': '청년미래적금 계산기 - 기여금·만기 수령액',
+  'yearend': '연말정산 환급 계산기 2026 - 13월의 월급 미리 계산',
   'soldier-pay': '병사 월급 계산기 - 병장 150만 원·장병적금 매칭 전역 목돈',
   brokerage: '복비 계산기 - 매매·전세·월세 중개수수료',
   'car-tax': '자동차세 계산기 - 배기량·연식별 연간 세금',
@@ -429,7 +431,7 @@ function extrasFor(route) {
   if (route === 'benefits' || route === 'find') x.push('support');
   if (route === 'biz') x.push('biz');
   if (route === 'gpay') x.push('paytbl', 'wtax');
-  if (['c-salary', 'c-salary-compare', 'c-parttime'].includes(route)) x.push('wtax');
+  if (['c-salary', 'c-salary-compare', 'c-parttime', 'c-yearend'].includes(route)) x.push('wtax');
   return x;
 }
 let els = {};

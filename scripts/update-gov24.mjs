@@ -2,7 +2,7 @@
 //   GOV24_API_KEY=... node scripts/update-gov24.mjs
 // - API 키는 환경변수로만 받는다 (GitHub Secrets → GOV24_API_KEY). 키가 없으면 아무것도 하지 않고 끝낸다.
 // - 금액·조건은 원문을 줄여 쓸 뿐 바꾸지 않는다. 신청은 정부24 원래 페이지(상세조회URL)로 연결한다.
-import { readFile, writeFile } from 'node:fs/promises';
+import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -45,6 +45,7 @@ async function main() {
   if (!key) { console.log('GOV24_API_KEY 가 없어서 정부24 혜택 수집을 건너뛰어요.'); return; }
   const list = await getAll('serviceList', key);
   const conds = await getAll('supportConditions', key);
+  await mkdir(dirname(FILE), { recursive: true });
   if (!list.length) throw new Error('서비스 목록이 비어 있어요. 키가 아직 작동 전이거나 API 형식이 바뀌었는지 확인 필요');
   // 첫 몇 건 원문 모양을 남겨 둔다 (분류 규칙을 맞추는 데 씀, 개인정보 없음)
   await writeFile(SAMPLE, JSON.stringify({ at: TODAY, list: list.slice(0, 3), conds: conds.slice(0, 5), condKeys: [...new Set(conds.flatMap((c) => Object.keys(c)))] }, null, 1) + '\n');

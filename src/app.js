@@ -1380,7 +1380,7 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  deposit:'목돈을 맡기면 세금 떼고 만기에 얼마를 받는지 계산해요',savings:'매달 넣는 돈으로 세금 뗀 만기 수령액과 실제 이자를 계산해요',
  goal:'목표 금액을 모으려면 매달 얼마씩, 몇 년이 걸리는지 계산해요','goal-50m':'5천만원을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요','goal-100m':'1억을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요',
  loan:'대출 금액과 금리, 기간으로 매달 갚을 돈과 총 이자를 계산해요','prepay-fee':'대출을 일찍 갚을 때 내는 수수료를 계산해요',compound:'매달 넣는 돈에 이자가 붙어 몇 년 뒤 얼마가 되는지 계산해요',
- percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
+ percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
  'lotto-tax':'당첨금을 넣으면 세금 떼고 실제로 받는 돈을 알려 드려요','pension-tax':'연금복권 당첨금을 매달 세금 떼고 얼마 받는지 계산해요',
  'salary-compare':'두 회사 연봉을 넣고 실수령액 차이를 비교해요',insurance:'월급에서 빠지는 4대보험료를 항목별로 보여 드려요',
  severance:'최근 3개월 급여와 근속기간으로 퇴직금을 계산해요','annual-leave':'남은 연차를 돈으로 바꾸면 얼마인지 계산해요',
@@ -1420,13 +1420,13 @@ const GNL={employee:'직장인',freelance:'프리랜서',employer:'사업주',mo
 const GFIRST={employee:'salary',freelance:'freelance',employer:'labor-cost',money:'goal-100m',lotto:'lotto-tax'};
 function gnav(g){return `<nav class="gnav" aria-label="계산기 분야"><span>계산기</span>${Object.keys(GFIRST).map(k=>A('c-'+GFIRST[k],k==g?'on':'',GNL[k])).join('')}</nav>`}
 function moreHtml(id,g,S){const inTabs=new Set(S?S.ids:[]),L=ALLC().filter(c=>c.group==g&&!c.hidden&&c.id!=id&&!inTabs.has(c.id)&&!inTabs.has(TABAL[c.id]||''));return L.length?`<div class="nrel nmore"><span>더 보기</span>${L.map(c=>A('c-'+c.id,'',c.label)).join('<i>·</i>')}</div>`:''}
-const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
+const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
  {g:'freelance',t:'프리랜서 계산기',ids:['freelance','tax-refund']},
  {g:'employer',t:'사업주 계산기',ids:['labor-cost','split-14h','daily-worker-tax','card-fee','vat']},
  {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -1591,6 +1591,64 @@ CALC_FAQ['soldier-pay']=[{q:'병장 월급은 얼마예요?',a:'2026년 군인 �
 LEGAL_BASIS['soldier-pay']='병 월급은 인사혁신처 2026년 군인 봉급표(「공무원보수규정」 별표13), 진급 시기는 「군인사법 시행규칙」 제32조 진급 최저복무기간(이병 2·일병 6·상병 6개월), 복무 기간은 「병역법」 제18조, 적금은 정책브리핑(2025.2.20) 장병내일준비적금 안내(월 55만 원 한도, 원금 100% 매칭, 비과세)를 따랐어요.';
 CALC_SRC['soldier-pay']=()=>'2026년 군인 봉급표 · 군인사법 시행규칙 · 정책브리핑(2025.2.20) 기준';
 HOWTO['soldier-pay']={how:'계급별 월급(이병 75만·일병 90만·상병 120만·병장 150만 원)에 그 계급으로 지내는 개월 수를 곱해 더해요. 적금은 넣은 돈에 같은 금액의 정부 매칭지원금과 이자를 더해요.',tips:['진급심사에서 누락되면 낮은 계급 월급을 더 오래 받아요.','매칭지원금은 만기(전역)까지 유지해야 받아요. 중간에 깨면 못 받을 수 있어요.','월 55만 원을 넣으면 이병 때는 월급에서 20만 원만 남아요. 계급별로 남는 돈을 보고 정하세요.']};
+// ── 연말정산 환급 예상 (2026년 귀속, 2027년 1~2월 연말정산) ──
+// 근거(국가법령정보센터 현행 조문, 2026-12-10 확인): 소득세법 제47조(근로소득공제)·제50조(기본공제 150만)·제51조(경로 100만)·제51조의3(연금보험료)·
+// 제52조(건강·고용보험료)·제55조(세율)·제59조(근로소득세액공제)·제59조의2(자녀: 25/55/+40만, 2026년분 9세 이상, 출산 30/50/70만)·제59조의3(연금계좌 12/15%, 600/900만)·
+// 제59조의4(보험 12% 100만, 의료비 15% 총급여 3% 초과·700만, 표준세액공제 13만), 조세특례제한법 제95조의2(월세 15/17%, 1,000만), 제92조(혼인 50만), 제126조의2(카드 25% 초과, 15/30/40%, 한도·자녀 한도·추가한도)
+const YE_TAX=[[1400e4,.06,0],[5000e4,.15,84e4],[8800e4,.24,624e4],[15000e4,.35,1536e4],[30000e4,.38,3706e4],[50000e4,.40,9406e4],[100000e4,.42,17406e4],[Infinity,.45,0]];
+function yeTaxOf(b){if(b<=0)return 0;let lo=0;for(const [hi,r,base] of YE_TAX){if(b<=hi)return hi==Infinity?38406e4+(b-1e9)*.45:base+(b-lo)*r;lo=hi}return 0}
+function yeEarnDed(G){const d=G<=500e4?G*.7:G<=1500e4?350e4+(G-500e4)*.4:G<=4500e4?750e4+(G-1500e4)*.15:G<=1e8?1200e4+(G-4500e4)*.05:1475e4+(G-1e8)*.02;return Math.min(d,2000e4,G)}
+function yeWorkCr(tax,G){const c=tax<=130e4?tax*.55:71.5e4+(tax-130e4)*.3;const cap=G<=3300e4?74e4:G<=7000e4?Math.max(74e4-(G-3300e4)*.008,66e4):G<=12000e4?Math.max(66e4-(G-7000e4)/2,50e4):Math.max(50e4-(G-12000e4)/2,20e4);return Math.min(c,cap)}
+function yeCard(G,cr,db,mk,tr,ch){const min=G*.25,tot=cr+db+mk+tr;if(tot<=min)return 0;
+ const sum=mk*.4+tr*.4+db*.3+cr*.15,sub=min<=cr?min*.15:min<=cr+db?cr*.15+(min-cr)*.3:cr*.15+db*.3+(min-cr-db)*.4,raw=Math.max(0,sum-sub);
+ const lim=G<=7000e4?(ch>=2?400e4:ch==1?350e4:300e4):(ch>=2?300e4:ch==1?275e4:250e4),over=Math.max(0,raw-lim),extra=Math.min(over,Math.min(mk*.4+tr*.4,G<=7000e4?300e4:200e4));
+ return Math.min(raw,lim)+extra}
+function yeCalc(v){const M=x=>(+x||0)*1e4,G=M(v.g);if(!G)return null;
+ const ch=+v.ch||0,old=+v.old||0,fam=Math.max(1,+v.fam||1,1+ch+old),ch9=Math.min(+v.ch9||0,ch),bt=+v.birth||0;
+ const pen=Math.floor(G*RATES.pension/100),hl=Math.floor(G*RATES.health/100),lt=Math.floor(hl*RATES.ltc/100),em=Math.floor(G*RATES.employment/100);
+ const earnInc=G-yeEarnDed(G),human=fam*150e4+old*100e4,card=yeCard(G,M(v.cr),M(v.db),M(v.mk),M(v.tr),ch);
+ const childCr=(ch9==0?0:ch9==1?25e4:ch9==2?55e4:55e4+(ch9-2)*40e4)+[0,30e4,50e4,70e4][bt];
+ const low=G<=5500e4,ps=Math.min(M(v.ps),600e4),pens=Math.min(ps+M(v.irp),900e4),penCr=pens*(low?.15:.12);
+ const rentCr=G>8000e4?0:Math.min(M(v.rent),1000e4)*(low?.17:.15),insCr=Math.min(M(v.ins),100e4)*.12;
+ const thr=G*.03,m1=M(v.med1),m2=M(v.med2),medCr=(Math.min(Math.max(0,m1-thr),700e4)+Math.max(0,m2-Math.max(0,thr-m1)))*.15;
+ const marry=v.mar=='1'?50e4:0;
+ const run=sp=>{const base=Math.max(0,earnInc-pen-(sp?hl+lt+em:0)-human-card),tax=yeTaxOf(base),work=yeWorkCr(tax,G),spc=sp?insCr+medCr+rentCr:13e4;
+  const dec=Math.max(0,Math.floor((tax-work-childCr-penCr-spc-marry)/10)*10);return{base,tax:Math.floor(tax),work:Math.floor(work),spc:Math.floor(spc),dec}};
+ const A=run(1),B=run(0),use=A.dec<=B.dec?A:B,sp=use===A;
+ const paid=v.paid!==''&&v.paid!=null?M(v.paid):ntsTax(G/12,fam,ch9)*12,est=!(v.paid!==''&&v.paid!=null);
+ const diff=Math.floor((paid-use.dec)/10)*10,local=Math.floor(diff*.1/10)*10;
+ return{G,earnInc,pen,hl:hl+lt,em,human,card,childCr,penCr:Math.floor(penCr),rentCr:Math.floor(rentCr),insCr:Math.floor(insCr),medCr:Math.floor(medCr),marry,use,sp,paid:Math.floor(paid),est,diff,local,low,pens,thr}}
+calcs.push({id:'yearend',label:'연말정산 환급',title:'연말정산 환급 예상 계산기',group:'employee',
+ disclaimerExtra:'2026년 귀속 세법(2027년 1~2월 연말정산) 기준으로 어림한 값이에요. 교육비·기부금·주택자금·장애인 공제 등은 넣지 않았고, 국민연금·건강보험료는 총급여로 추정했어요. 정확한 금액은 홈택스 연말정산 미리보기와 회사 정산 결과를 따르세요.',
+ fields:[{id:'g',label:'총급여 (비과세 빼고)',unit:'만원',placeholder:'예: 4000',hint:'1년 동안 받은 급여에서 식대 같은 비과세를 뺀 금액이에요. 급여명세서나 홈택스 미리보기에서 볼 수 있어요.'},
+  {id:'paid',label:'1년 동안 뗀 소득세',unit:'만원',def:'',placeholder:'모르면 비워 두세요',hint:'급여명세서의 소득세 합계예요(지방소득세 빼고). 비워 두면 간이세액표로 추정해요.'},
+  {id:'fam',label:'기본공제 인원 (본인 포함)',unit:'명',placeholder:'예: 1',hint:'본인 + 소득이 거의 없는 배우자·자녀·부모님 등 내가 공제받는 가족 수예요.'},
+  {id:'ch',label:'그중 자녀 수',unit:'명',def:'0',hint:'카드 공제 한도가 자녀 1명 50만 원, 2명 이상 100만 원 늘어요(총급여 7천만 원 이하 기준).'},
+  {id:'ch9',label:'그중 9~20세 자녀',unit:'명',def:'0',hint:'2026년분 자녀세액공제는 9세 이상 자녀가 대상이에요.'},
+  {id:'old',label:'70세 이상 가족',unit:'명',def:'0'},
+  {id:'birth',label:'올해 낳거나 입양한 아이',type:'seg',options:[{value:'0',label:'출산 없음'},{value:'1',label:'첫째'},{value:'2',label:'둘째'},{value:'3',label:'셋째+'}]},
+  {id:'mar',label:'2026년 혼인신고',type:'seg',options:[{value:'0',label:'혼인신고 안 함'},{value:'1',label:'2026년 혼인신고'}]},
+  {id:'cr',label:'신용카드 사용액',unit:'만원',def:'',placeholder:'예: 1200'},
+  {id:'db',label:'체크카드·현금영수증',unit:'만원',def:'',placeholder:'예: 300'},
+  {id:'mk',label:'전통시장 사용액',unit:'만원',def:''},{id:'tr',label:'대중교통 사용액',unit:'만원',def:''},
+  {id:'ps',label:'연금저축 납입액',unit:'만원',def:''},{id:'irp',label:'IRP 납입액',unit:'만원',def:''},
+  {id:'rent',label:'월세 낸 돈 (1년)',unit:'만원',def:'',hint:'무주택 세대주 등 조건이 있어요.'},
+  {id:'ins',label:'보장성 보험료',unit:'만원',def:''},
+  {id:'med2',label:'의료비 (본인·65세 이상·6세 이하)',unit:'만원',def:''},{id:'med1',label:'의료비 (그 밖의 가족)',unit:'만원',def:''}],
+ run(v){const r=yeCalc(v);if(!r)return{main:'총급여를 넣어 주세요',sub:[]};
+  const tot=r.diff+r.local,W=x=>won(Math.round(x));
+  const tips=[];if(r.use.dec>0){if(r.pens<900e4){const add=Math.min(900e4-r.pens,100e4);tips.push([`연금저축·IRP에 ${add/1e4}만 원 더 넣으면`,`약 ${W(Math.min(add*(r.low?.15:.12),r.use.dec)*1.1)} 더 돌려받아요`])}}
+  return{main:tot>=0?`약 ${W(tot)} 돌려받아요`:`약 ${W(-tot)} 더 내요`,sub:[['한 해 세금 계산',null],['총급여',W(r.G)],['근로소득금액 (근로소득공제 뺀 뒤)',W(r.earnInc)],['인적공제',`− ${W(r.human)}`],['국민연금 보험료 (추정)',`− ${W(r.pen)}`],
+   ...(r.sp?[['건강·장기요양·고용보험료 (추정)',`− ${W(r.hl+r.em)}`]]:[]),...(r.card?[['신용카드 등 소득공제',`− ${W(r.card)}`]]:[]),['과세표준',W(r.use.base)],['산출세액',W(r.use.tax)],
+   ['세액공제',null],['근로소득세액공제',`− ${W(r.use.work)}`],...(r.childCr?[['자녀세액공제',`− ${W(r.childCr)}`]]:[]),...(r.penCr?[['연금저축·IRP',`− ${W(r.penCr)}`]]:[]),
+   ...(r.sp?[...(r.rentCr?[['월세',`− ${W(r.rentCr)}`]]:[]),...(r.insCr?[['보장성 보험료',`− ${W(r.insCr)}`]]:[]),...(r.medCr?[['의료비',`− ${W(r.medCr)}`]]:[])]:[['표준세액공제',`− ${W(13e4)}`]]),...(r.marry?[['혼인 세액공제',`− ${W(r.marry)}`]]:[]),
+   ['결정세액 (올해 내야 할 소득세)',W(r.use.dec)],['이미 뗀 소득세'+(r.est?' (간이세액표 추정)':''),W(r.paid)],[r.diff>=0?'돌려받는 소득세':'더 낼 소득세',W(Math.abs(r.diff))],['지방소득세 (10%)',W(Math.abs(r.local))],
+   ...(tips.length?[['더 받을 수 있는 방법',null],...tips]:[]),
+   [r.sp?'건강보험료 소득공제와 보험료·의료비·월세 공제를 받는 쪽이 표준세액공제(13만 원)보다 유리해서 그쪽으로 계산했어요.':'표준세액공제(13만 원)를 받는 쪽이 유리해서 그쪽으로 계산했어요.',''],['소득세법 제59조의4 제9항대로 건강보험료 소득공제와 표준세액공제는 함께 넣지 않고 둘 중 유리한 쪽만 계산했어요.','']]}}});
+CALC_FAQ['yearend']=[{q:'연말정산 환급은 언제 받아요?',a:'보통 회사가 1~2월에 정산해서 2월이나 3월 월급과 함께 돌려줘요. 더 낼 세금이 있으면 그때 월급에서 빠져요.'},{q:'이미 뗀 소득세는 어디서 봐요?',a:'급여명세서의 소득세 칸을 1년 치 더하면 돼요. 모르면 비워 두세요. 간이세액표로 추정해요(회사가 80%·120%로 떼는 걸 골랐다면 달라요).'},{q:'카드는 얼마나 써야 공제돼요?',a:'총급여의 25%를 넘게 쓴 부분부터 공제돼요. 신용카드 15%, 체크카드·현금영수증 30%, 전통시장·대중교통 40%예요.'},{q:'2026년분 자녀세액공제는 몇 살부터예요?',a:'2026년 4월 법이 바뀌어 2026년분은 9세 이상 자녀가 대상이에요(2027년분 10세, 2028년분 11세, 2029년분 12세, 그 뒤 13세 이상). 1명 25만, 2명 55만, 3명부터 1명당 40만 원 더예요.'},{q:'표준세액공제는 뭐예요?',a:'보험료·의료비·월세 같은 특별공제를 따로 받지 않으면 13만 원을 공제해 줘요. 계산기는 둘 중 유리한 쪽을 골라 보여 줘요.'}];
+LEGAL_BASIS['yearend']='소득세법 제47조(근로소득공제)·제50조·제51조(인적공제)·제51조의3·제52조(보험료 공제)·제55조(세율)·제59조(근로소득세액공제)·제59조의2(자녀세액공제, 2026.4.21 개정 부칙: 2026년분 9세 이상)·제59조의3(연금계좌)·제59조의4(보험료·의료비·표준세액공제), 조세특례제한법 제92조(혼인)·제95조의2(월세)·제126조의2(신용카드 등, 2025.12.23 개정)를 국가법령정보센터 현행 조문으로 확인해 계산해요.';
+CALC_SRC['yearend']=()=>'2026년 귀속 소득세법·조세특례제한법 현행 조문 기준 (2026-12-10 확인)';
+HOWTO['yearend']={how:'총급여에서 근로소득공제·인적공제·보험료·카드 공제를 빼 과세표준을 구하고, 세율을 곱한 산출세액에서 근로소득·자녀·연금계좌·월세 등 세액공제를 빼면 결정세액이에요. 1년 동안 뗀 세금이 결정세액보다 많으면 그 차이(+지방소득세 10%)를 돌려받아요.',tips:['월세 세액공제는 간소화 자료에 안 떠요. 계약서와 이체 내역을 따로 내야 해요.','카드는 총급여의 25%를 넘긴 뒤엔 체크카드·현금영수증(30%)이 신용카드(15%)보다 유리해요.','연금저축·IRP는 12월 31일까지 넣은 돈만 올해 공제돼요.']};
 // 예시: 기본값으로 실제로 계산한 결과 (숫자를 손으로 적지 않아 틀릴 일이 없다)
 function exampleHtml(id){const c=calcs.find(x=>x.id==id);if(!c)return '';const v={};c.fields.forEach(f=>v[f.id]=ex(f));let r;try{r=c.run(v)}catch(e){return ''}
  if(!r||!/\d/.test(String(r.main)))return '';
