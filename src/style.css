@@ -846,3 +846,26 @@ header{transition:transform .22s ease}
 .gm-none small{color:var(--mute)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .gm-sum div:last-child b,:root:not([data-theme="light"]) .gm-it em{color:#3fc79a}:root:not([data-theme="light"]) .gm-m.gm-on{border-left-color:#3fc79a}}
 :root[data-theme="dark"] .gm-sum div:last-child b,:root[data-theme="dark"] .gm-it em{color:#3fc79a}:root[data-theme="dark"] .gm-m.gm-on{border-left-color:#3fc79a}
+/* 받을 돈 찾기: 검색 · 상황 카드 · 많이 찾는 목록 */
+.fsearch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:0 12px;margin:4px 0 8px;color:var(--mute)}
+.fsearch input{flex:1;min-width:0;border:0;background:transparent;padding:12px 0;font:500 16px var(--body);color:var(--fg);outline:0}
+.fsearch:focus-within{border-color:var(--navy)}
+#fsr .fplist{margin-bottom:6px}
+.fgt{margin:16px 0 8px;font-size:13px;font-weight:700;color:var(--mute)}
+.fgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.fcard{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px 12px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--fg);cursor:pointer;font:inherit;min-height:44px;transition:border-color .15s,background .15s}
+.fcard svg{color:var(--navy);margin-bottom:2px}.fcard b{font-size:14px;font-weight:700;white-space:nowrap;letter-spacing:-.2px}.fcard small{font-size:12px;color:var(--mute)}
+.fcard:hover{border-color:var(--navy)}
+.fcard.on{border-color:var(--navy);background:var(--soft-acc);box-shadow:inset 0 0 0 1px var(--navy)}.fcard.on b{color:var(--navy)}
+@media (min-width:720px){.fgrid{grid-template-columns:repeat(6,1fr)}}
+.fgrid.g4{grid-template-columns:repeat(4,1fr)}@media (min-width:720px){.fgrid.g4{grid-template-columns:repeat(6,1fr)}}
+.fdq{display:flex;flex-direction:column;gap:2px;margin:16px 0 4px;padding:12px 14px;border-radius:12px;background:var(--soft);color:var(--fg);text-decoration:none}
+.fdq b{font-size:14px}.fdq small{font-size:12.5px;color:var(--mute)}.fdq:hover b{color:var(--navy)}
+.fplist{display:grid;grid-template-columns:1fr;column-gap:28px}
+@media (min-width:720px){.fplist{grid-template-columns:1fr 1fr}}
+.fpr{display:flex;align-items:center;gap:12px;padding:13px 2px;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none;min-width:0}
+.fpn{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}.fpn b{font-size:15px}.fpn small{font-size:12.5px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fpr em{font-style:normal;font-weight:700;font-size:13.5px;color:var(--navy);text-align:right;max-width:46%;line-height:1.35}
+.fpr:hover b{color:var(--navy)}
+.fsel{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 0;padding:10px 12px;border-radius:10px;background:var(--soft-acc);font-size:14px}
+.fsel b{color:var(--navy)}.fsel button{border:0;background:none;color:var(--mute);font:500 13px var(--body);cursor:pointer;text-decoration:underline;white-space:nowrap}
