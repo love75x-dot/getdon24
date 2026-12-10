@@ -918,3 +918,4 @@ header{transition:transform .22s ease}
 .rt-r[open] summary{background:var(--soft-acc)}.rt-r .kv{padding:10px 14px 4px}
 .rt-c{margin:0;padding:4px 14px 8px;font-size:13px;line-height:1.55;color:var(--fg);white-space:pre-line}.rt-c b{display:block;font-size:12px;color:var(--mute);margin-bottom:2px}
 .rt-src{font-size:12px}
+.gp-k button{white-space:nowrap;padding-left:4px;padding-right:4px;font-size:14px;min-width:0}
