@@ -180,7 +180,7 @@ ${jsonld ? `<script type="application/ld+json">${JSON.stringify(jsonld).replace(
 ${ads}${ga}
 </head>
 <body>
-<header><div class="wrap" style="padding-bottom:0"><div class="hd"><div class="logo"><a href="/">받는<b>돈</b></a></div><button type="button" class="hsbtn" onclick="openSearch()" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav class="topnav" id="tabs" aria-label="주요 메뉴">${tabs}</nav></div></header>
+<header><div class="wrap" style="padding-bottom:0"><div class="hd"><button type="button" class="hmenu" onclick="document.body.classList.toggle('navo')" aria-label="메뉴 열기"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button><div class="logo"><a href="/">받는<b>돈</b></a></div><button type="button" class="hsbtn" onclick="openSearch()" aria-label="검색"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M16.5 16.5L21 21" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></button></div><nav class="topnav" id="tabs" aria-label="주요 메뉴">${tabs}</nav></div></header>
 <main class="wrap" id="app">${html}</main>
 <script>window.__ROUTE=${JSON.stringify(route)};${pre ? 'window.__PRE=1;' : ''}</script>
 <script src="/assets/data.js?v=${assets.data}"></script>${extrasFor(route).map((k) => `<script src="/assets/data-${k}.js?v=${assets['x_' + k]}"></script>`).join('')}
@@ -194,6 +194,7 @@ function pathOf(t) {
   if (t === 'home') return '/';
   if (t === 'calc') return '/calc/';
   if (t.startsWith('c-')) return `/calc/${t.slice(2)}/`;
+  if (t === 'gpay') return '/gongmu/pay/';
   if (t === 'lotto') return '/lotto/';
   if (t === 'all') return '/lotto/all/';
   if (t === 'lmap') return '/lotto/map/';
@@ -391,6 +392,7 @@ const DATA = {
   benefits: JSON.parse(await readFile(join(ROOT, 'data/benefits.json'), 'utf8')),
   deadlines: expandDeadlines(JSON.parse(await readFile(join(ROOT, 'data/deadlines.json'), 'utf8'))),
   biz: await loadBiz(),
+  paytbl: JSON.parse(await readFile(join(ROOT, 'data/paytable-2026.json'), 'utf8')),
   bizcyc: JSON.parse(await readFile(join(ROOT, 'data/biz-cycle.json'), 'utf8')),
   musts: expandMusts(JSON.parse(await readFile(join(ROOT, 'data/musts.json'), 'utf8'))),
   hidden: JSON.parse(await readFile(join(ROOT, 'data/hidden.json'), 'utf8')),
@@ -404,7 +406,7 @@ const css = await readFile(join(ROOT, 'src/style.css'), 'utf8');
 const topBy = (arr, n) => [...arr].sort((a, b) => b[0] - a[0]).slice(0, n);
 const { map: placeMap, ...placesCore } = DATA.places;
 const mapJs = `window.DATA.lmap={geo:${await readFile(join(ROOT, 'src/map-kr.json'), 'utf8')},u:${JSON.stringify(placeMap)}};\n`;
-const CORE = { ...DATA, config: { ...DATA.config, mapJs: `/assets/data-map.js?v=${createHash('sha1').update(mapJs).digest('hex').slice(0, 8)}` }, places: placesCore, draws: topBy(DATA.draws, 12), pension: topBy(DATA.pension, 6), support: [], wtax: null, biz: [] };
+const CORE = { ...DATA, config: { ...DATA.config, mapJs: `/assets/data-map.js?v=${createHash('sha1').update(mapJs).digest('hex').slice(0, 8)}` }, places: placesCore, draws: topBy(DATA.draws, 12), pension: topBy(DATA.pension, 6), support: [], wtax: null, biz: [], paytbl: null };
 const dataJs = `window.DATA=${JSON.stringify(CORE)};\n`;
 const EXTRA = {
   draws: `window.DATA.draws=${JSON.stringify(DATA.draws)};\n`,
@@ -413,6 +415,7 @@ const EXTRA = {
   wtax: `window.DATA.wtax=${JSON.stringify(DATA.wtax)};\n`,
   map: mapJs,
   biz: `window.DATA.biz=${JSON.stringify(DATA.biz)};\n`,
+  paytbl: `window.DATA.paytbl=${JSON.stringify(DATA.paytbl)};\n`,
 };
 DATA.lmap = { geo: JSON.parse(await readFile(join(ROOT, 'src/map-kr.json'), 'utf8')), u: placeMap };
 { const have = new Set(DATA.lmap.geo.u.map((x) => x[0] + '|' + x[1])), miss = placeMap.filter((x) => !have.has(x[0] + '|' + x[1]));
@@ -425,6 +428,7 @@ function extrasFor(route) {
   if (route === 'lmap') x.push('map');
   if (route === 'benefits' || route === 'find') x.push('support');
   if (route === 'biz') x.push('biz');
+  if (route === 'gpay') x.push('paytbl', 'wtax');
   if (['c-salary', 'c-salary-compare', 'c-parttime'].includes(route)) x.push('wtax');
   return x;
 }
@@ -519,6 +523,7 @@ for (const b of DATA.benefits) {
 await emit('check', { title: `받을 돈 진단 - 질문 5개로 지원금·수당·환급 찾기 | ${site}`, desc: '나이, 하는 일, 아이, 집, 가구 형편 5가지만 고르면 받을 수 있을지 모르는 정부 지원금·수당·세금 환급을 골라 드려요. 개인정보는 묻지 않아요.' });
 await emit('month', { title: `이번 달 꼭 챙길 돈 - 마감 임박 신청·신고·세액공제 | ${site}`, desc: '연말정산 세액공제, 지원금 신청 마감, 세금 신고 기한처럼 한 달 안에 꼭 챙겨야 할 돈을 날짜순으로 모았어요. 공식 근거와 바로가기를 함께 알려 드려요.' });
 await emit('biz', { title: `소상공인 지원금 - 대출 빼고 받는 돈만, 시기별·지역별 정리 | ${site}`, desc: '사장님이 받을 수 있는 지원금을 대출·보증은 빼고 모았어요. 고용보험료 최대 80%, 경영안정바우처 25만 원, 노란우산공제 소득공제, 지역별 지금 신청할 수 있는 공고까지.' });
+await emit('gpay', { title: `2026 공무원 봉급표 - 9급·7급 1호봉 월급과 실수령액, 2027 예상 | ${site}`, desc: '인사혁신처 2026년 봉급표 원문으로 일반직·경찰·소방·교원·군인 호봉별 봉급을 보여 주고, 9급·7급·5급 1호봉 첫 월급의 대략 실수령액과 2027년 예상(정부안 3.9%)을 계산해요.' });
 await emit('gongmu', { title: `공무원 월급 달력 - 정근수당·명절휴가비 나오는 달과 금액 | ${site}`, desc: '공무원·경찰·소방·군인 월급에 더해 나오는 정근수당(1·7월, 봉급의 10~50%), 명절휴가비(설·추석 60%), 연가보상비(6·12월)를 내 월봉급액으로 달마다 계산해요. 공무원수당 규정 근거.' });
 await emit('2027', { title: `2027년 달라지는 돈 - 최저임금·기초연금·아동수당 확정·정부안 정리 | ${site}`, desc: '2027년 최저임금 10,700원, 생계급여, 기초연금 3단계, 아동수당 20만 원 개편안, 월세 세액공제 한도까지. 확정된 것과 정부안을 나눠 공식 근거와 함께 정리했어요.' });
 await emit('lmap', { title: `로또 1등 지도 - 시군구별 1등 판매점 | ${site}`, desc: `${places.from}회부터 ${places.to}회까지 로또 1등이 나온 판매점을 시·도, 시·군·구 지도로 모았어요. 지역을 누르면 그곳 1등 판매점을 볼 수 있어요.` }, L.date);

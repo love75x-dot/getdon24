@@ -394,8 +394,8 @@ const TABS=[['calc','','계산기'],['find','','받을 돈'],['guide','','정보
 const col=n=>n<=10?'y':n<=20?'b':n<=30?'r':n<=40?'g':'n';
 const ball=(n,s='')=>`<span class="ball ${col(n)} ${s}">${n}</span>`;
 const balls=(d,s='')=>`<div class="balls">${d.n.map(n=>ball(n,s)).join('')}<span class="plus">+</span>${ball(d.b,s)}</div>`;
-function pathOf(t){if(t=='home')return '/';if(t=='calc')return '/calc/';if(t.startsWith('c-'))return '/calc/'+t.slice(2)+'/';if(t=='lotto')return '/lotto/';if(t=='all')return '/lotto/all/';if(t=='lmap')return '/lotto/map/';if(t.startsWith('draw'))return '/lotto/'+t.slice(4)+'/';if(t=='pension')return '/pension/';if(t=='penall')return '/pension/all/';if(t=='guide')return '/blog/';if(t.startsWith('b-'))return '/blog/'+t.slice(2)+'/';if(t.startsWith('l-'))return '/life/'+t.slice(2)+'/';if(t.startsWith('n-'))return '/benefit/'+t.slice(2)+'/';return '/'+t+'/'}
-function routeOf(p){const s=(p||'/').replace(/index\.html$/,'').split('/').filter(Boolean);if(!s.length)return 'home';const a=s[0],b=s[1];if(a=='calc')return b?'c-'+b:'calc';if(a=='lotto')return b=='all'?'all':b=='map'?'lmap':b?'draw'+b:'lotto';if(a=='pension')return b=='all'?'penall':'pension';if(a=='blog')return b?'b-'+decodeURIComponent(b):'guide';if(a=='life')return b?'l-'+b:'life';if(a=='benefit'&&b)return 'n-'+b;return a}
+function pathOf(t){if(t=='home')return '/';if(t=='calc')return '/calc/';if(t.startsWith('c-'))return '/calc/'+t.slice(2)+'/';if(t=='lotto')return '/lotto/';if(t=='all')return '/lotto/all/';if(t=='lmap')return '/lotto/map/';if(t.startsWith('draw'))return '/lotto/'+t.slice(4)+'/';if(t=='pension')return '/pension/';if(t=='penall')return '/pension/all/';if(t=='guide')return '/blog/';if(t.startsWith('b-'))return '/blog/'+t.slice(2)+'/';if(t.startsWith('l-'))return '/life/'+t.slice(2)+'/';if(t.startsWith('n-'))return '/benefit/'+t.slice(2)+'/';if(t=='gpay')return '/gongmu/pay/';return '/'+t+'/'}
+function routeOf(p){const s=(p||'/').replace(/index\.html$/,'').split('/').filter(Boolean);if(!s.length)return 'home';const a=s[0],b=s[1];if(a=='calc')return b?'c-'+b:'calc';if(a=='lotto')return b=='all'?'all':b=='map'?'lmap':b?'draw'+b:'lotto';if(a=='pension')return b=='all'?'penall':'pension';if(a=='blog')return b?'b-'+decodeURIComponent(b):'guide';if(a=='life')return b?'l-'+b:'life';if(a=='benefit'&&b)return 'n-'+b;if(a=='gongmu'&&b=='pay')return 'gpay';return a}
 let cur=(typeof window!='undefined'&&window.__ROUTE)||routeOf(typeof location!='undefined'?location.pathname:'/'),pick=new Set,placeF='region',gens=[];
 function go(t){location.href=pathOf(t)}
 const LOTNOTE=`<div class="lotnote"><div>로또·연금복권 정보는 동행복권 공식 발표 자료 기준이에요.</div><div>만 19세 이상 구매 가능 · 도박 문제 상담 <b>1336</b> (24시간)</div><div>통계와 번호 뽑기는 재미로 보는 정보예요. 당첨 확률을 바꾸지 않아요.</div></div>`;
@@ -1142,8 +1142,41 @@ function gmPage(){const t=todayK(),Y=+t.slice(0,4)+(+t.slice(5,7)>=11?1:0),hol=G
  <h2>아이를 키우면</h2>
  <article class="must"><div class="mt"><b>육아휴직수당</b></div><p>휴직 1~3개월은 월봉급액 100%(최대 250만 원), 4~6개월은 100%(최대 200만 원), 7개월째부터는 80%(최대 160만 원, 최소 70만 원)예요. 두 번째 휴직하는 부모와 한부모는 따로 정한 기준이 있어요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제11조의3</small></article>
  <p class="note">세금·연금 기여금을 떼기 전 금액이에요. 직급보조비, 가족수당, 시간외근무수당, 경찰·소방·군인의 위험근무수당·특수업무수당처럼 사람마다 다른 수당은 넣지 않았어요. 정확한 금액은 소속 기관 급여 담당이나 급여명세서에서 확인하세요.</p>
- <h2>더 챙겨 보기</h2>${[['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','세금 떼고 받는 돈'],['find','받을 돈 찾기','지원금·수당·환급금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <h2>더 챙겨 보기</h2>${[['gpay','공무원 봉급표','2026 호봉별 봉급·2027 예상'],['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','세금 떼고 받는 돈'],['find','받을 돈 찾기','지원금·수당·환급금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
  <section class="cardx" style="margin-top:14px"><p class="hct">공식 자료</p>${[['https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/','인사혁신처 봉급표','2026년 공무원·군인 봉급표'],['https://www.law.go.kr/법령/공무원수당등에관한규정','공무원수당 등에 관한 규정','국가법령정보센터'],['https://www.geps.or.kr','공무원연금공단','연금 기여금·예상 연금 조회']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
+// ── 공무원 봉급표 (/gongmu/pay/): 인사혁신처 2026년 봉급표 원문(data/paytable-2026.json). 2027은 정부안 3.9%를 곱한 예상 값 ──
+const GP27=0.039;let gpS={k:'gen',r:8,h:1};
+function gpSet(k,v){gpS[k]=v;if(k=='k'){gpS.r=0;gpS.h=1;const K=gpKind();gpS.r=K.ranks.length-1}render()}
+function gpKind(){const T=DATA.paytbl;return T?T.kinds.find(x=>x.id==gpS.k)||T.kinds[0]:null}
+const r100=x=>Math.round(x/100)*100;
+// 대략 실수령: 봉급 + 정근수당 가산금(5년 미만 3만) 과세, 정액급식비 16만 비과세 식대로 봄.
+// 공무원연금 기여금 = 기준소득월액 × 9%(공무원연금법 제67조). 기준소득월액은 한 해 과세소득 ÷ 12로 어림(봉급 12달 + 정근수당 10%×2 + 명절휴가비 60%×2 + 가산금).
+function gpNet(P){const ga=30000,tx=P+ga,base=Math.round(P*13.6/12)+ga,pen=Math.floor(base*0.09/10)*10,hl=Math.floor(tx*RATES.health/100/10)*10,lt=Math.floor(hl*RATES.ltc/100/10)*10,it=ntsTax(tx,1,0),lo=Math.floor(it*0.1/10)*10;
+ return {gross:tx+160000,pen,hl,lt,it,lo,net:tx+160000-pen-hl-lt-it-lo,year:P*12+P*0.2+P*1.2+(160000+ga)*12}}
+function gpPage(){const T=DATA.paytbl;if(!T)return `<h1 class="h1">공무원 봉급표</h1><p class="note">봉급표를 불러오는 중이에요.</p>${foot}`;
+ const K=gpKind(),G=T.kinds[0],R=K.ranks[Math.min(gpS.r,K.ranks.length-1)],hs=R[1],h=Math.min(gpS.h,hs.length),P=hs[h-1],N=gpNet(P);
+ const first=[['9급',8],['7급',6],['5급',4]].map(([l,i])=>{const p=G.ranks[i][1][0],n=gpNet(p);return `<tr><th>${l}</th><td>${p.toLocaleString()}</td><td><b>${n.net.toLocaleString()}</b></td><td>${Math.round(n.year/1e4).toLocaleString()}만</td></tr>`}).join('');
+ const y27=[['9급',8],['8급',7],['7급',6],['6급',5],['5급',4]].map(([l,i])=>{const p=G.ranks[i][1][0],q=r100(p*(1+GP27));return `<tr><th>${l}</th><td>${p.toLocaleString()}</td><td><b>${q.toLocaleString()}</b></td><td>+${(q-p).toLocaleString()}</td></tr>`}).join('');
+ const maxH=Math.max(...K.ranks.map(r=>r[1].length)),one=K.ranks.length==1;
+ const tbl=one?`<div class="gp-tw"><table class="gp-t gp-t2"><thead><tr><th>호봉</th><th>봉급</th><th>호봉</th><th>봉급</th></tr></thead><tbody>${Array.from({length:20},(_,i)=>`<tr><th>${i+1}</th><td>${hs[i].toLocaleString()}</td><th>${i+21}</th><td>${(hs[i+20]||0).toLocaleString()}</td></tr>`).join('')}</tbody></table></div>`
+  :`<div class="gp-tw"><table class="gp-t"><thead><tr><th>호봉</th>${K.ranks.map(r=>`<th>${r[0].replace('·','<br>')}</th>`).join('')}</tr></thead><tbody>${Array.from({length:maxH},(_,i)=>`<tr><th>${i+1}</th>${K.ranks.map(r=>`<td>${r[1][i]?r[1][i].toLocaleString():''}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+ return `<h1 class="h1">2026 공무원 봉급표</h1><p class="lsub">인사혁신처가 고시한 2026년 봉급표 원문 그대로예요. 봉급은 수당을 빼고 세금을 떼기 전 금액이에요</p>
+ <div class="seg gp-k" role="group" aria-label="직종">${T.kinds.map(k=>`<button type="button" class="${gpS.k==k.id?'on':''}" onclick="gpSet('k','${k.id}')">${k.name}</button>`).join('')}</div>
+ <h2>내 호봉으로 보기</h2><p class="note" style="margin-top:0">${K.note}</p>
+ <div class="gp-pick">${one?'':`<select aria-label="계급" onchange="gpSet('r',+this.value)">${K.ranks.map((r,i)=>`<option value="${i}"${i==gpS.r?' selected':''}>${r[0]}</option>`).join('')}</select>`}<select aria-label="호봉" onchange="gpSet('h',+this.value)">${hs.map((_,i)=>`<option value="${i+1}"${i+1==h?' selected':''}>${i+1}호봉</option>`).join('')}</select></div>
+ <div class="gm-sum"><div><small>2026년 월 봉급</small><b>${won(P)}</b></div><div><small>2027년 예상 (정부안 +3.9%)</small><b>${won(r100(P*(1+GP27)))}</b></div></div>
+ <div class="kv gp-kv"><span>대략 실수령 (한 달)</span><b>${won(N.net)}</b><span>봉급 + 정근수당 가산금 + 급식비</span><b>${won(N.gross)}</b><span>공무원연금 기여금 (9%)</span><b>- ${won(N.pen)}</b><span>건강·장기요양보험</span><b>- ${won(N.hl+N.lt)}</b><span>소득세·지방소득세</span><b>- ${won(N.it+N.lo)}</b></div>
+ <p class="note">근무 2년 미만·본인 1명·시간외근무 없음으로 어림한 값이에요. 직급보조비·가족수당·시간외근무수당은 넣지 않았고, 연금 기여금 기준(기준소득월액)은 사람마다 달라 실제 명세서와 차이가 나요.</p>
+ <button type="button" class="btn ghost allbtn" onclick="gmSet('p',String(Math.round(${P}/1e4)));go('gongmu')">이 봉급으로 정근수당·명절휴가비 달력 보기 ›</button>
+ <h2>처음 들어가면 얼마를 받나요? <small>일반직 1호봉 · 원</small></h2>
+ <div class="gp-tw"><table class="gp-t gp-s"><thead><tr><th>급</th><th>봉급</th><th>대략 실수령</th><th>1년 세전</th></tr></thead><tbody>${first}</tbody></table></div>
+ <p class="note">1년 합계는 봉급 12달 + 정근수당(2년 미만 10%, 1·7월) + 명절휴가비(60%, 설·추석) + 정액급식비 + 정근수당 가산금이에요. 처음 들어간 해는 정근수당이 근무한 달만큼 줄어요.</p>
+ <h2>2027년 봉급 예상 <small>정부안 3.9% · 원</small></h2>
+ <div class="gp-tw"><table class="gp-t gp-s"><thead><tr><th>1호봉</th><th>2026년</th><th>2027 예상</th><th>차이</th></tr></thead><tbody>${y27}</tbody></table></div>
+ <p class="note">2026년 봉급에 정부안 인상률 3.9%를 곱해 100원 단위로 반올림한 예상 값이에요. 확정 봉급표는 보통 1월 초에 고시되고, 나오면 바로 바꿔 둘게요.</p>
+ <h2>${K.name} 봉급표 전체 <small>단위 원</small></h2>${tbl}
+ <p class="note">출처: <a href="${T.srcUrl}" target="_blank" rel="noopener">${T.src} ↗</a> · ${T.asof} 확인</p>
+ <h2>같이 보면 좋아요</h2>${[['gongmu','공무원 월급 달력','정근수당·명절휴가비가 나오는 달'],['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','회사원 기준(국민연금·고용보험)']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
 function monthPage(){const t=todayK(),now=monthPicks(),next=monthPicks(32,62);
  return `<h1 class="h1">이번 달 꼭 챙길 돈</h1><p class="lsub">${md(t)} 기준 · 앞으로 한 달 안에 마감되거나 시작하는 것만 모았어요</p>
  <h2>지금 챙길 것 <small>${now.length}개</small></h2>${now.map(mustCard).join('')||'<p class="note">한 달 안에 마감되는 항목이 없어요.</p>'}
@@ -1250,7 +1283,7 @@ function findPage(){if(!findInit){findInit=1;findPick=findSel()}
  return `<h1 class="h1">받을 돈 찾기</h1><p class="lsub">나라에서 주는 돈·수당·환급금 ${BEN.length}가지 · 내 상황을 눌러 보세요(여러 개 가능)</p>
  <div class="fsearch"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4 4"/></svg><input type="search" placeholder="이름으로 찾기 (예: 부모급여, 월세)" aria-label="받을 돈 이름으로 찾기" value="${findQ.replace(/"/g,'&quot;')}" oninput="findSearch(this.value)"></div><div id="fsr"></div>
  ${grid}${A('check','fdq','<b>잘 모르겠다면 질문 5개로 진단하기</b><small>나이·일·아이·집·형편만 고르면 골라 드려요 ›</small>')}${body}
- <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
+ <section class="cardx hcard fmore" style="margin-top:18px"><p class="hct">받을 돈 더 보기</p>${[['check','받을 돈 진단','질문 5개로 한 번에'],['month','이번 달 꼭 챙길 돈','마감 임박 신청·세액공제'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['gpay','공무원 봉급표','2026 호봉별 봉급·2027 예상'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계']].map(([to,t,x])=>A(to,'hrow',`<b>${t}</b><small>${x}</small>`)).join('')}</section>
  ${sel.length&&supFor(sel).length?`<h2>지금 신청할 수 있는 혜택 <small>마감 임박순</small></h2>${supFor(sel).slice(0,5).map(supCard).join('')}${A('benefits','btn ghost allbtn','마감 임박 혜택 전체 보기 ›')}`:''}
  ${sel.length?`<div class="shr"><button type="button" class="btn" onclick="findShare()">카카오톡·문자로 공유</button><button type="button" class="btn ghost" onclick="findCopy(this)">링크 복사</button></div><input id="shurl" hidden readonly aria-label="공유 주소" style="width:100%;margin-top:8px">`:''}
  <p class="note" style="margin-top:16px">금액과 조건은 해마다 바뀌어요. 여기 정보는 각 항목의 기준일 기준이고, 실제로 받을 수 있는지는 공식 안내에서 확인하세요.</p>${A('b-gov-money-smishing','scam','⚠️ "지원금 신청하세요" 링크 문자는 사기예요. 구별법 보기 ›')}${foot}`}
@@ -1276,7 +1309,7 @@ const HCAT=[['직장인','연봉·퇴직금·실업급여','c-salary'],['알바'
 // 검색 대상: 계산기 + 글 + 주요 화면
 function searchIdx(){const c=ALLC().filter(x=>!x.hidden).map(x=>({to:'c-'+x.id,t:x.title,s:LEAD[x.id]||LEAD[TABAL[x.id]]||'',k:'계산기'}));
  const p=allPosts().map(x=>({to:x.id,t:x.t,s:x.e||'',k:'글'}));
- const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
+ const g=[['check','받을 돈 진단','질문 5개로 받을 수 있는 돈 찾기'],['month','이번 달 꼭 챙길 돈','마감·신청 임박 연말정산 세액공제'],['2027','2027년 달라지는 돈','최저임금·기초연금·아동수당'],['biz','소상공인 지원금','대출 빼고 받는 돈·지역별 공고'],['gongmu','공무원 월급 달력','정근수당·명절휴가비 나오는 달'],['gpay','공무원 봉급표','2026 호봉별 봉급·실수령·2027 예상'],['find','받을 돈 찾기','지원금·수당·환급금'],['hidden','숨은 돈 찾기','휴면예금·보험금·카드포인트'],['deadlines','신고·신청 마감 달력','종합소득세·근로장려금·자동차세'],['benefits','마감 임박 혜택','정부 지원사업'],['links','공식 사이트 바로가기','홈택스·정부24·복지로·고용24'],['record','받은 돈 기록장','한 해 받은 돈 합계'],['life','인생 이벤트별 받을 돈','결혼·출산·이사·퇴사·은퇴'],['lotto','로또 당첨번호','이번 회차·1등 판매점'],['pension','연금복권 당첨번호','연금복권720+']].map(([to,t,s])=>({to,t,s,k:'바로가기'}));
  const n=BEN.map(b=>({to:'n-'+b.id,t:b.name,s:(b.amount||'')+' '+(b.who||''),k:'받을 돈'}));
  return [...c,...n,...g,...p]}
 function hsearch(q,bid){const box=document.getElementById(bid||'hsr');if(!box)return;q=q.trim().toLowerCase();if(!q){if(bid=='gsr'){box.hidden=false;box.innerHTML=recentHtml(1)||'<p class="hsr-n">계산기, 받을 돈, 글 제목으로 찾아보세요.</p>'}else{box.hidden=true;box.innerHTML=''}return}
@@ -1606,9 +1639,15 @@ function postMore(s){const all=allPosts(),i=all.findIndex(p=>p.id=='b-'+s);if(i<
 function lotSwitch(k){return `<nav class="lsw" aria-label="복권 종류">${A('lotto',k=='lotto'?'on':'','로또 6/45')}${A('pension',k=='pension'?'on':'','연금복권720+')}</nav>`}
 function lotto(){const seg=`<div class="chips" style="margin-top:12px">${[['win','당첨번호'],['place','지역·명당'],['gen','번호뽑기']].map(([k,l])=>`<button class="${k==lottoF?'on':''}" onclick="lottoF='${k}';render()">${l}</button>`).join('')}</div>`;
  return lotSwitch('lotto')+seg+(lottoF=='place'?place():lottoF=='gen'?gen():lottoWin())}
-function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c=='gongmu'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
+function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c=='gongmu'||c=='gpay'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
 
 function tabsHtml(){return TABS.map(([k,i,l])=>`<a href="${pathOf(k)}"${k==tabOf(cur)?' class="on" aria-current="page"':''}>${l}</a>`).join('')}
+// 왼쪽 메뉴 (PC는 늘 보이고, 휴대폰은 머리글 ☰ 로 연다)
+const SNAV={find:[['받을 돈',[['find','받을 돈 찾기'],['check','받을 돈 진단'],['month','이번 달 꼭 챙길 돈'],['2027','2027년 달라지는 돈'],['benefits','마감 임박 혜택'],['deadlines','신고·신청 마감 달력'],['hidden','숨은 돈 찾기'],['life','인생 이벤트별 받을 돈'],['record','받은 돈 기록장'],['links','공식 사이트 바로가기']]],['일하는 곳별',[['biz','소상공인 지원금'],['gongmu','공무원 월급 달력'],['gpay','공무원 봉급표'],['c-soldier-pay','병사 월급·적금']]]],
+ lotto:[['로또',[['lotto','이번 회차 당첨번호'],['all','지난 회차 전체'],['lmap','1등 판매점 지도'],['c-lotto-tax','당첨금 세금 계산']]],['연금복권',[['pension','이번 회차 당첨번호'],['penall','지난 회차 전체'],['c-pension-tax','연금복권 세금 계산']]]]};
+function snavHtml(t){const g=SNAV[t];if(!g)return '';const on=cur.startsWith('n-')||cur.startsWith('l-')?(cur.startsWith('n-')?'find':'life'):cur.startsWith('draw')?'lotto':cur;
+ return `<nav class="cside snav" aria-label="${t=='find'?'받을 돈':'복권'} 메뉴">${g.map(([h,xs])=>`<p class="sng">${h}</p>${xs.filter(([k])=>!k.startsWith('c-')||ALLC().some(c=>'c-'+c.id==k)).map(([k,l])=>A(k,k==on?'on':'',l)).join('')}`).join('')}</nav>`}
+function snavClose(){try{document.body.classList.remove('navo')}catch(e){}}
 // 계산기 외 화면: 맨 바깥 h2 로 시작하는 구역을 흰 카드로 감싼다 (계산기와 같은 모양)
 function cardify(h){const fi=h.indexOf('<div class="ad-slot" id="ad-foot"');const body=fi<0?h:h.slice(0,fi),tail=fi<0?'':h.slice(fi);
  const re=/<(\/?)([a-zA-Z][\w-]*)([^>]*?)(\/?)>/g,VOID=/^(input|img|br|hr|meta|link|source|wbr)$/i;let m,d=0,cuts=[];
@@ -1619,8 +1658,9 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  if(cur=='guide')v=v.replace('<div id="bl">','<div id="bl" class="cardx plist">');
  if(cur.startsWith('b-'))v=v.replace('<article class="art"','<article class="art cardx"');
  if(PAGES[cur])v=v.replace('<div class="art">','<div class="art cardx">');
- return tabOf(cur)=='lotto'?v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"'):v}
-function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
+ if(tabOf(cur)=='lotto')v=v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"');
+ const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';return sn?`<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`:v}
+function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,gpay:gpPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 function render(){document.getElementById('tabs').innerHTML=tabsHtml();
  const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
