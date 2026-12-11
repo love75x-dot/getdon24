@@ -942,3 +942,9 @@ header{transition:transform .22s ease}
 .sc-l li.w3::before{background:#d32f2f}.sc-l li.w2::before{background:#e08a00}.sc-l b{display:block;font-size:14.5px}.sc-l span{font-size:13px;color:var(--text2)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sc-v.high{background:#3d1717;color:#ffb4b4}:root:not([data-theme="light"]) .sc-v.mid{background:#3a2c10;color:#ffd08a}}
 :root[data-theme="dark"] .sc-v.high{background:#3d1717;color:#ffb4b4}:root[data-theme="dark"] .sc-v.mid{background:#3a2c10;color:#ffd08a}
+/* 달력에 넣기 버튼 */
+.calb{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 11px;border:1px solid var(--line);border-radius:9px;background:var(--card);color:var(--text2);font:600 13px var(--body);cursor:pointer}
+.calb:hover{border-color:var(--navy);color:var(--navy)}
+.must .bl .calb{margin-left:auto}
+.bzc-act .calb{min-height:40px}
+.gvw{position:relative;border-bottom:1px solid var(--line)}.gvw .gvr{border-bottom:0}.gvw .gvcal{margin:-4px 0 12px}

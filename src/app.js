@@ -1056,7 +1056,7 @@ function mustCard(x){const [lab,cls]=mustState(x),c=x.calc&&ALLC().find(k=>k.id=
  return `<article class="must"><div class="mt"><b>${x.name}</b><span class="mst ${cls}">${lab}</span></div>
  <p class="mper">${md(x.start)} ~ ${x.until||md(x.end)}${x.moved?' (주말이라 미뤄짐)':''}</p>
  ${x.why?`<p>${x.why}</p>`:`<p>${x.who||''}</p>`}${x.tip?`<p class="mtip">${x.tip}</p>`:''}
- <div class="bl">${x.url?`<a href="${x.url}" target="_blank" rel="noopener">공식 사이트 ↗</a>`:''}${b&&b.url?`<a href="${b.url}" target="_blank" rel="noopener">공식 안내 ↗</a>`:''}${c?A('c-'+c.id,'',`${c.label} ›`):''}</div>
+ <div class="bl">${x.url?`<a href="${x.url}" target="_blank" rel="noopener">공식 사이트 ↗</a>`:''}${b&&b.url?`<a href="${b.url}" target="_blank" rel="noopener">공식 안내 ↗</a>`:''}${c?A('c-'+c.id,'',`${c.label} ›`):''}${x.until?'':calBtn({id:x.key||x.id,name:x.name,end:x.end,desc:x.why||x.who,url:x.url})}</div>
  <small class="asof">${x.must?`근거: ${x.src} (${x.asof})${oldK(x.asof)?' · <b class="stale">1년 넘은 기준이에요</b>':''}`:`근거: ${x.law||''}`}</small></article>`}
 // 2027년 달라지는 돈: st ok=확정, mid=국회 심의 중, gov=정부안. 12월 국회 처리 뒤 숫자와 상태를 다시 확인한다.
 const Y27=[
@@ -1091,7 +1091,7 @@ function bizPage(){const cy=DATA.bizcyc||[],L=DATA.biz||[];
  const card=x=>{const b=x.ben&&BEN.find(k=>k.id==x.ben),[sc,sl]=bizSt(x);
   return `<article class="bzc bzc-${x.cat}"><div class="bzc-top"><span class="bzc-cat">${BIZCAT[x.cat]}</span><span class="bzc-st bzc-${sc}">${sl}</span></div>
   <p class="bzc-amt">${x.amt}</p><h3 class="bzc-name">${x.name}</h3><p class="bzc-one">${x.one}</p><p class="bzc-for">대상 · ${x.fit.map(f=>BIZFOR[f]).join(', ')}</p>
-  <div class="bzc-act"><a class="bzc-go" href="${x.url}" target="_blank" rel="noopener">신청·조회</a>${b?A('n-'+b.id,'bzc-more','안내 보기'):''}</div>
+  <div class="bzc-act"><a class="bzc-go" href="${x.url}" target="_blank" rel="noopener">신청·조회</a>${b?A('n-'+b.id,'bzc-more','안내 보기'):''}${x.until?calBtn({id:x.id,name:x.name,end:x.until,desc:x.one,url:x.url},'bzc-cal'):''}</div>
   <details class="bzc-det"><summary>자세히</summary><p>${x.what}</p><p class="bz-when">${x.when}</p><small class="asof">근거: <a href="${x.srcUrl}" target="_blank" rel="noopener">${x.src}</a> (${x.asof})${oldK(x.asof)?' · <b class="stale">1년 넘은 기준이에요</b>':''}</small></details></article>`};
  const regs=['전체','전국',...['서울','경기','인천','강원','충북','충남','대전','세종','전북','전남','광주','경북','대구','경남','부산','울산','제주'].filter(r=>L.some(x=>x.r==r))];
  const list=L.filter(x=>bizR=='전체'||x.r==bizR);
@@ -1239,9 +1239,16 @@ function monthPage(){const t=todayK(),now=monthPicks(),next=monthPicks(32,62);
  <h2>더 챙겨 보기</h2>${[['find','받을 돈 찾기','내 상황에 맞는 지원금·수당'],['deadlines','신고·신청 마감 달력','1년 마감 일정 전체'],['hidden','잠자는 내 돈 찾기','잊은 예금·보험금·카드포인트']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
  <p class="note" style="margin-top:14px">날짜와 금액은 각 항목에 적은 공식 자료 기준이에요. 해마다 바뀔 수 있으니 신청 전에 공식 사이트에서 꼭 확인하세요.</p>${foot}`}
 const gcal=x=>{const d=s=>s.replace(/-/g,''),n=new Date(+new Date(x.end+'T00:00:00Z')+864e5).toISOString().slice(0,10);return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent('[마감] '+x.name)+'&dates='+d(x.end)+'/'+d(n)+'&details='+encodeURIComponent(x.who+'\n'+x.url+'\n받는돈 getdon24.com/deadlines/')}
-function icsOne(k){const x=DL.find(y=>y.key==k);if(!x)return;const d=s=>s.replace(/-/g,''),n=new Date(+new Date(x.end+'T00:00:00Z')+864e5).toISOString().slice(0,10);
- const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//getdon24//KO','BEGIN:VEVENT','UID:'+x.key+'@getdon24.com','DTSTAMP:'+d(todayK())+'T000000Z','DTSTART;VALUE=DATE:'+d(x.end),'DTEND;VALUE=DATE:'+d(n),'SUMMARY:[마감] '+x.name,'DESCRIPTION:'+x.who+'\\n'+x.url,'URL:'+x.url,'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+x.name+' 마감 3일 전','TRIGGER:-P3D','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='getdon24-'+x.id+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+// 휴대폰 달력에 넣기(.ics): 마감 3일 전·당일 아침 알림. 개인정보 없이 파일만 내려받는다
+const ICSQ={};
+function icsKey(o){const k='k'+Object.keys(ICSQ).length;ICSQ[k]=o;return k}
+function icsDl(o){if(!o||!o.end)return;const d=s=>s.replace(/-/g,''),n=new Date(+new Date(o.end+'T00:00:00Z')+864e5).toISOString().slice(0,10),e=t=>String(t||'').replace(/[\\,;]/g,m=>'\\'+m).replace(/\n/g,'\\n');
+ const t=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//getdon24//KO','BEGIN:VEVENT','UID:'+(o.id||'x')+'-'+d(o.end)+'@getdon24.com','DTSTAMP:'+d(todayK())+'T000000Z','DTSTART;VALUE=DATE:'+d(o.end),'DTEND;VALUE=DATE:'+d(n),'SUMMARY:'+e('[마감] '+o.name),'DESCRIPTION:'+e((o.desc||'')+(o.url?'\n'+o.url:'')+'\n받는돈 getdon24.com'),...(o.url?['URL:'+o.url]:[]),
+  'BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(o.name+' 마감 3일 전'),'TRIGGER:-P3D','END:VALARM','BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+e(o.name+' 오늘 마감'),'TRIGGER;RELATED=START:PT9H','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([t],{type:'text/calendar'}));a.download='getdon24-'+String(o.id||'deadline').replace(/[^\w-]/g,'')+'.ics';document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+function icsGet(k){icsDl(ICSQ[k])}
+function icsOne(k){const x=DL.find(y=>y.key==k);if(x)icsDl({id:x.id,name:x.name,end:x.end,desc:x.who,url:x.url})}
+const calBtn=(o,cls)=>o&&o.end&&o.end>=todayK()?`<button type="button" class="calb${cls?' '+cls:''}" onclick="icsGet('${icsKey(o)}')" aria-label="${String(o.name).replace(/"/g,'')} 마감일을 휴대폰 달력에 넣기"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v4M10 15h4"/></svg>달력에 넣기</button>`:'';
 function dlCard(x){const d=dday(x.end),open=x.start<=todayK();
  return `<article class="dlc"><div class="dlh"><span class="dd ${d<=7?'hot':''}">${d==0?'오늘 마감':'D-'+d}</span><span class="dls">${open?'접수 중':ymd(x.start)+'부터'}</span></div>
  <h3>${x.name}</h3><p>${x.who}</p><p class="dlw">${ymd(x.start)} ~ <b>${ymd(x.end)}</b>${x.moved?' <small>(주말이라 다음 월요일)</small>':''}</p>
@@ -1336,7 +1343,7 @@ function gvSet(k,v){if(k=='r'){gvR=v;try{localStorage.setItem('gd-gvr',v)}catch(
 function gvHtml(sel){const ks=gvR=='nat'?['nat']:[gvR,'nat'];if(ks.some(k=>!gvD[k]))return `<section class="cardx gv"><h2>정부24 혜택 더 보기</h2><p class="note">정부24 혜택 목록을 불러오는 중이에요…</p></section>`;
  const t=todayK(),all=ks.flatMap(k=>gvD[k].items),hit=all.filter(x=>x.t.some(k=>sel.includes(k))),fs=[...new Set(hit.map(x=>x.f).filter(Boolean))].sort(),xs=gvF?hit.filter(x=>x.f==gvF):hit;
  const badge=x=>x.e?(()=>{const d=Math.round((new Date(x.e)-new Date(t))/864e5);return `<span class="gvb${d<=14?' hot':''}">${+x.e.slice(5,7)}/${+x.e.slice(8)} 마감</span>`})():x.dl?'<span class="gvb ok">언제든 신청</span>':'';
- const row=x=>`<a class="gvr" href="${x.u}" target="_blank" rel="noopener"><span class="gvt">${badge(x)}${x.l?'<span class="gvb ln">대출</span>':''}${x.ty?`<span class="gvy">${x.ty.split('||').join(' · ')}</span>`:''}</span><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}<em>${x.o} ↗</em></a>`;
+ const row=x=>`<div class="gvw"><a class="gvr" href="${x.u}" target="_blank" rel="noopener"><span class="gvt">${badge(x)}${x.l?'<span class="gvb ln">대출</span>':''}${x.ty?`<span class="gvy">${x.ty.split('||').join(' · ')}</span>`:''}</span><b>${x.n}</b>${x.s?`<small>${x.s}</small>`:''}<em>${x.o} ↗</em></a>${x.e?calBtn({id:'gov'+x.e,name:x.n,end:x.e,desc:x.o,url:x.u},'gvcal'):''}</div>`;
  const at=(gvD.nat&&gvD.nat.at)||'';
  return `<section class="cardx gv"><h2>정부24 혜택 더 보기 <small>${xs.length.toLocaleString()}가지</small></h2>
  <div class="gvf"><select aria-label="지역" onchange="gvSet('r',this.value)">${GVR.map(([k,l])=>`<option value="${k}"${k==gvR?' selected':''}>${k=='nat'?l:l+' + 전국'}</option>`).join('')}</select><select aria-label="주제" onchange="gvSet('f',this.value)"><option value="">모든 주제</option>${fs.map(f=>`<option${f==gvF?' selected':''}>${f}</option>`).join('')}</select></div>
@@ -1838,7 +1845,7 @@ let snavOpen={};try{snavOpen=JSON.parse(localStorage.getItem('gd-snav')||'{}')}c
 function snavTg(i,o){snavOpen[i]=o?1:0;try{localStorage.setItem('gd-snav',JSON.stringify(snavOpen))}catch(e){}}
 function snavHtml(t){if(t!='find'&&t!='lotto')return '';const on=cur.startsWith('n-')?'find':cur.startsWith('l-')?'life':cur.startsWith('draw')?'lotto':cur;
  return `<nav class="cside snav" aria-label="전체 메뉴">${SNAV.map(([h,xs],i)=>{const items=xs.filter(([k])=>!k.startsWith('c-')||ALLC().some(c=>'c-'+c.id==k)),here=items.some(([k])=>k==on),op=snavOpen[i]!=null?(snavOpen[i]||here):here||i==0&&t=='find';
-  return `<details class="sng"${op?' open':''} ontoggle="snavTg(${i},this.open)"><summary>${h}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${items.map(([k,l])=>A(k,k==on?'on':'',snico(k)+`<span>${l}</span>`)).join('')}</details>`}).join('')}</nav>`}
+  return `<details class="sng"${op?' open':''} ontoggle="window.snavTg&&snavTg(${i},this.open)"><summary>${h}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${items.map(([k,l])=>A(k,k==on?'on':'',snico(k)+`<span>${l}</span>`)).join('')}</details>`}).join('')}</nav>`}
 function snavClose(){try{document.body.classList.remove('navo')}catch(e){}}
 // 계산기 외 화면: 맨 바깥 h2 로 시작하는 구역을 흰 카드로 감싼다 (계산기와 같은 모양)
 function cardify(h){const fi=h.indexOf('<div class="ad-slot" id="ad-foot"');const body=fi<0?h:h.slice(0,fi),tail=fi<0?'':h.slice(fi);
