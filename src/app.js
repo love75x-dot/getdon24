@@ -1424,7 +1424,7 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  deposit:'목돈을 맡기면 세금 떼고 만기에 얼마를 받는지 계산해요',savings:'매달 넣는 돈으로 세금 뗀 만기 수령액과 실제 이자를 계산해요',
  goal:'목표 금액을 모으려면 매달 얼마씩, 몇 년이 걸리는지 계산해요','goal-50m':'5천만원을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요','goal-100m':'1억을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요',
  loan:'대출 금액과 금리, 기간으로 매달 갚을 돈과 총 이자를 계산해요','prepay-fee':'대출을 일찍 갚을 때 내는 수수료를 계산해요',compound:'매달 넣는 돈에 이자가 붙어 몇 년 뒤 얼마가 되는지 계산해요',
- percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
+ percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','parental-pay':'통상임금과 휴직 개월 수로 달마다 받는 육아휴직 급여를 계산해요. 부모 둘 다 쓰는 6+6, 한부모 특례도 반영해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
  'lotto-tax':'당첨금을 넣으면 세금 떼고 실제로 받는 돈을 알려 드려요','pension-tax':'연금복권 당첨금을 매달 세금 떼고 얼마 받는지 계산해요',
  'salary-compare':'두 회사 연봉을 넣고 실수령액 차이를 비교해요',insurance:'월급에서 빠지는 4대보험료를 항목별로 보여 드려요',
  severance:'최근 3개월 급여와 근속기간으로 퇴직금을 계산해요','annual-leave':'남은 연차를 돈으로 바꾸면 얼마인지 계산해요',
@@ -1464,13 +1464,13 @@ const GNL={employee:'직장인',freelance:'프리랜서',employer:'사업주',mo
 const GFIRST={employee:'salary',freelance:'freelance',employer:'labor-cost',money:'goal-100m',lotto:'lotto-tax'};
 function gnav(g){return `<nav class="gnav" aria-label="계산기 분야"><span>계산기</span>${Object.keys(GFIRST).map(k=>A('c-'+GFIRST[k],k==g?'on':'',GNL[k])).join('')}</nav>`}
 function moreHtml(id,g,S){const inTabs=new Set(S?S.ids:[]),L=ALLC().filter(c=>c.group==g&&!c.hidden&&c.id!=id&&!inTabs.has(c.id)&&!inTabs.has(TABAL[c.id]||''));return L.length?`<div class="nrel nmore"><span>더 보기</span>${L.map(c=>A('c-'+c.id,'',c.label)).join('<i>·</i>')}</div>`:''}
-const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
+const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend','parental-pay']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
  {g:'freelance',t:'프리랜서 계산기',ids:['freelance','tax-refund']},
  {g:'employer',t:'사업주 계산기',ids:['labor-cost','split-14h','daily-worker-tax','card-fee','vat']},
  {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -1693,6 +1693,33 @@ CALC_FAQ['yearend']=[{q:'연말정산 환급은 언제 받아요?',a:'보통 회
 LEGAL_BASIS['yearend']='소득세법 제47조(근로소득공제)·제50조·제51조(인적공제)·제51조의3·제52조(보험료 공제)·제55조(세율)·제59조(근로소득세액공제)·제59조의2(자녀세액공제, 2026.4.21 개정 부칙: 2026년분 9세 이상)·제59조의3(연금계좌)·제59조의4(보험료·의료비·표준세액공제), 조세특례제한법 제92조(혼인)·제95조의2(월세)·제126조의2(신용카드 등, 2025.12.23 개정)를 국가법령정보센터 현행 조문으로 확인해 계산해요.';
 CALC_SRC['yearend']=()=>'2026년 귀속 소득세법·조세특례제한법 현행 조문 기준 (2026-12-10 확인)';
 HOWTO['yearend']={how:'총급여에서 근로소득공제·인적공제·보험료·카드 공제를 빼 과세표준을 구하고, 세율을 곱한 산출세액에서 근로소득·자녀·연금계좌·월세 등 세액공제를 빼면 결정세액이에요. 1년 동안 뗀 세금이 결정세액보다 많으면 그 차이(+지방소득세 10%)를 돌려받아요.',tips:['월세 세액공제는 간소화 자료에 안 떠요. 계약서와 이체 내역을 따로 내야 해요.','카드는 총급여의 25%를 넘긴 뒤엔 체크카드·현금영수증(30%)이 신용카드(15%)보다 유리해요.','연금저축·IRP는 12월 31일까지 넣은 돈만 올해 공제돼요.']};
+// ── 육아휴직 급여 (고용보험법 시행령 제95조·제95조의3, 2026-12-11 국가법령정보센터 현행 조문 확인) ──
+// 일반: 1~3개월 100%(상한 250만), 4~6개월 100%(200만), 7개월~ 80%(160만), 하한 70만.
+// 6+6(생후 18개월 안 부모 모두): 6개월까지 100%, 상한 n번째 달 250·250·300·350·400·450만. 한부모: 1~3개월 상한 300만.
+const PL6=[250e4,250e4,300e4,350e4,400e4,450e4];
+function plMonths(w,n,mode,k6){const out=[];for(let i=1;i<=n;i++){let pay,cap;
+ if(i<=6&&mode=='both'&&i<=k6){cap=PL6[i-1];pay=w}else if(i<=3){cap=mode=='single'?300e4:250e4;pay=w}else if(i<=6){cap=200e4;pay=w}else{cap=160e4;pay=w*.8}
+ out.push(Math.max(70e4,Math.min(cap,Math.floor(pay))))}return out}
+calcs.push({id:'parental-pay',label:'육아휴직 급여',title:'육아휴직 급여 계산기',group:'employee',
+ disclaimerExtra:'월 통상임금(기본급 등 매달 정해진 임금)으로 계산했어요. 휴직 중 회사에서 따로 돈을 받으면 줄어들 수 있고, 두 사람 휴직 개월 수가 다르면 6+6 특례 적용 방식은 고용센터(1350)에 꼭 확인하세요.',
+ fields:[{id:'mode',type:'seg',label:'누가 쉬나요',options:[{value:'one',label:'한 명'},{value:'both',label:'부모 둘 다 (6+6)'},{value:'single',label:'한부모'}]},
+  {id:'w',label:'월 통상임금',unit:'원',placeholder:'예: 3000000',hint:'기본급과 매달 고정으로 받는 수당이에요. 성과급·초과근무수당은 빼요.'},
+  {id:'n',label:'휴직 개월 수',unit:'개월',placeholder:'예: 12'},
+  {id:'w2',label:'배우자 통상임금',unit:'원',placeholder:'예: 3500000',hint:'"부모 둘 다"를 골랐을 때만 써요.'},
+  {id:'n2',label:'배우자 개월 수',unit:'개월',placeholder:'예: 6',hint:'아이가 태어나고 18개월 안에 둘 다 쓰면 첫 6개월 상한이 올라가요.'}],
+ run(v){const mode=v.mode||'one',w=+v.w||0,n=Math.min(Math.max(+v.n||0,0),18),w2=+v.w2||0,n2=Math.min(Math.max(+v.n2||0,0),18),both=mode=='both'&&n2>0;
+  if(!w||!n)return{main:'통상임금과 개월 수를 넣어 주세요',sub:[]};
+  const k6=both?Math.min(n,n2,6):0,a=plMonths(w,n,both?'both':mode,k6),b=both&&w2?plMonths(w2,n2,'both',k6):[],ta=a.reduce((x,y)=>x+y,0),tb=b.reduce((x,y)=>x+y,0);
+  const grp=xs=>{const r=[];xs.forEach((p,i)=>{const L=r[r.length-1];if(L&&L.p==p)L.e=i+1;else r.push({s:i+1,e:i+1,p})});return r.map(g=>[`${g.s==g.e?g.s:g.s+'~'+g.e}개월째`,`월 ${won(g.p)}`])};
+  return{main:both&&b.length?`두 사람 합계 ${won(ta+tb)}`:`휴직 기간 합계 ${won(ta)}`,sub:[[both?'나':'달마다 받는 돈',null],...grp(a),[both?'나 합계':'합계',won(ta)],
+   ...(b.length?[['배우자',null],...grp(b),['배우자 합계',won(tb)]]:[]),
+   ...(both?[[`둘 다 쓴 첫 ${k6}개월은 6+6 특례 상한(250·250·300·350·400·450만 원)으로 계산했어요.`,'']]:[]),
+   ...(mode=='single'?[['한부모는 첫 3개월 상한이 300만 원이에요.','']]:[]),
+   ['월 하한은 70만 원이에요. 육아휴직 급여는 세금을 떼지 않아요(비과세).','']]}}});
+CALC_FAQ['parental-pay']=[{q:'육아휴직 급여는 얼마예요?',a:'통상임금 기준으로 1~3개월은 100%(최대 250만 원), 4~6개월은 100%(최대 200만 원), 7개월째부터는 80%(최대 160만 원)예요. 최소 70만 원이에요.'},{q:'6+6 부모 육아휴직제는 뭐예요?',a:'아이가 태어나고 18개월 안에 부모가 모두 육아휴직을 쓰면, 첫 6개월 동안 통상임금 100%를 주고 상한이 250·250·300·350·400·450만 원으로 올라가요.'},{q:'한부모는 더 받나요?',a:'네, 한부모는 첫 3개월 상한이 300만 원이에요. 4개월째부터는 일반과 같아요.'},{q:'어디서 신청해요?',a:'고용24나 고용센터에서 신청해요. 휴직을 시작하고 1개월이 지나면 매달 신청할 수 있어요. 자세한 기간과 서류는 고용센터(1350)에 확인하세요.'},{q:'공무원도 똑같아요?',a:'공무원은 고용보험이 아니라 「공무원수당 등에 관한 규정」의 육아휴직수당을 받아요. 1~3개월 월봉급액 100%(최대 250만), 4~6개월 100%(최대 200만), 7개월째부터 80%(최대 160만, 최소 70만 원)로 구간은 같아요.'}];
+LEGAL_BASIS['parental-pay']='「고용보험법 시행령」 제95조(육아휴직 급여), 제95조의3(출생 후 18개월 이내 자녀 특례·한부모 특례)를 국가법령정보센터 현행 조문(2026-12-11 확인)으로 계산해요.';
+CALC_SRC['parental-pay']=()=>'고용보험법 시행령 제95조·제95조의3 현행 조문 기준 (2026-12-11 확인)';
+HOWTO['parental-pay']={how:'휴직을 시작한 날 기준 월 통상임금에 구간별 비율(100%·80%)을 곱하고, 구간별 상한·하한(70만 원) 안에서 달마다 받는 돈을 정해요.',tips:['통상임금에는 성과급·초과근무수당이 들어가지 않아요.','부모가 둘 다 쓰려면 아이가 태어나고 18개월 안에 써야 6+6 특례를 받아요.','휴직 중 회사에서 따로 받은 돈이 있으면 급여가 줄어들 수 있어요.']};
 // 예시: 기본값으로 실제로 계산한 결과 (숫자를 손으로 적지 않아 틀릴 일이 없다)
 function exampleHtml(id){const c=calcs.find(x=>x.id==id);if(!c)return '';const v={};c.fields.forEach(f=>v[f.id]=ex(f));let r;try{r=c.run(v)}catch(e){return ''}
  if(!r||!/\d/.test(String(r.main)))return '';
