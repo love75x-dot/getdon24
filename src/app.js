@@ -1424,7 +1424,7 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  deposit:'목돈을 맡기면 세금 떼고 만기에 얼마를 받는지 계산해요',savings:'매달 넣는 돈으로 세금 뗀 만기 수령액과 실제 이자를 계산해요',
  goal:'목표 금액을 모으려면 매달 얼마씩, 몇 년이 걸리는지 계산해요','goal-50m':'5천만원을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요','goal-100m':'1억을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요',
  loan:'대출 금액과 금리, 기간으로 매달 갚을 돈과 총 이자를 계산해요','prepay-fee':'대출을 일찍 갚을 때 내는 수수료를 계산해요',compound:'매달 넣는 돈에 이자가 붙어 몇 년 뒤 얼마가 되는지 계산해요',
- percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','parental-pay':'통상임금과 휴직 개월 수로 달마다 받는 육아휴직 급여를 계산해요. 부모 둘 다 쓰는 6+6, 한부모 특례도 반영해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
+ percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','quit-date':'마지막 근무일에 따라 퇴직금·연차가 달라지는지 확인해요. 하루 차이로 연차 15일이 갈리는 날짜를 알려 줘요','parental-pay':'통상임금과 휴직 개월 수로 달마다 받는 육아휴직 급여를 계산해요. 부모 둘 다 쓰는 6+6, 한부모 특례도 반영해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
  'lotto-tax':'당첨금을 넣으면 세금 떼고 실제로 받는 돈을 알려 드려요','pension-tax':'연금복권 당첨금을 매달 세금 떼고 얼마 받는지 계산해요',
  'salary-compare':'두 회사 연봉을 넣고 실수령액 차이를 비교해요',insurance:'월급에서 빠지는 4대보험료를 항목별로 보여 드려요',
  severance:'최근 3개월 급여와 근속기간으로 퇴직금을 계산해요','annual-leave':'남은 연차를 돈으로 바꾸면 얼마인지 계산해요',
@@ -1464,13 +1464,13 @@ const GNL={employee:'직장인',freelance:'프리랜서',employer:'사업주',mo
 const GFIRST={employee:'salary',freelance:'freelance',employer:'labor-cost',money:'goal-100m',lotto:'lotto-tax'};
 function gnav(g){return `<nav class="gnav" aria-label="계산기 분야"><span>계산기</span>${Object.keys(GFIRST).map(k=>A('c-'+GFIRST[k],k==g?'on':'',GNL[k])).join('')}</nav>`}
 function moreHtml(id,g,S){const inTabs=new Set(S?S.ids:[]),L=ALLC().filter(c=>c.group==g&&!c.hidden&&c.id!=id&&!inTabs.has(c.id)&&!inTabs.has(TABAL[c.id]||''));return L.length?`<div class="nrel nmore"><span>더 보기</span>${L.map(c=>A('c-'+c.id,'',c.label)).join('<i>·</i>')}</div>`:''}
-const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend','parental-pay']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign']]]},
+const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend','parental-pay']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign','quit-date']]]},
  {g:'freelance',t:'프리랜서 계산기',ids:['freelance','tax-refund']},
  {g:'employer',t:'사업주 계산기',ids:['labor-cost','split-14h','daily-worker-tax','card-fee','vat']},
  {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여','quit-date':'퇴사 날짜',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -1720,6 +1720,32 @@ CALC_FAQ['parental-pay']=[{q:'육아휴직 급여는 얼마예요?',a:'통상임
 LEGAL_BASIS['parental-pay']='「고용보험법 시행령」 제95조(육아휴직 급여), 제95조의3(출생 후 18개월 이내 자녀 특례·한부모 특례)를 국가법령정보센터 현행 조문(2026-12-11 확인)으로 계산해요.';
 CALC_SRC['parental-pay']=()=>'고용보험법 시행령 제95조·제95조의3 현행 조문 기준 (2026-12-11 확인)';
 HOWTO['parental-pay']={how:'휴직을 시작한 날 기준 월 통상임금에 구간별 비율(100%·80%)을 곱하고, 구간별 상한·하한(70만 원) 안에서 달마다 받는 돈을 정해요.',tips:['통상임금에는 성과급·초과근무수당이 들어가지 않아요.','부모가 둘 다 쓰려면 아이가 태어나고 18개월 안에 써야 6+6 특례를 받아요.','휴직 중 회사에서 따로 받은 돈이 있으면 급여가 줄어들 수 있어요.']};
+// ── 퇴사 날짜 계산기: 마지막 근무일에 따라 퇴직금·연차가 어떻게 달라지는지 ──
+// 근거: 근로자퇴직급여 보장법 제4조(계속근로 1년 미만 제외), 근로기준법 제60조(15일·월 1일·2년마다 1일 가산, 최대 25일),
+// 고용노동부 연차 행정해석 변경(2021-12-16, 대법원 2021.10.14 판결 반영: 1년 근로를 마친 다음 날(366일째) 근로관계가 있어야 15일 발생)
+const qdD=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(Date.UTC(y,m-1,d)):null};
+const qdAdd=(d,y,m,dd)=>new Date(Date.UTC(d.getUTCFullYear()+(y||0),d.getUTCMonth()+(m||0),d.getUTCDate()+(dd||0)));
+const qdS=d=>`${d.getUTCFullYear()}년 ${d.getUTCMonth()+1}월 ${d.getUTCDate()}일`,qdM=d=>`${d.getUTCFullYear()}.${d.getUTCMonth()+1}.${d.getUTCDate()}`;
+calcs.push({id:'quit-date',label:'퇴사 날짜',title:'퇴사 날짜 계산기',group:'employee',
+ disclaimerExtra:'출근율 80% 이상·월 개근이라고 보고 계산했어요. 이미 쓴 연차는 빼야 하고, 주 15시간 미만 근무자는 퇴직금·연차 대상이 아니에요. 회사 규정이 법보다 유리하면 그 규정을 따라요.',
+ fields:[{id:'in',type:'date',label:'입사일',def:'2025-12-15'},{id:'last',type:'date',label:'마지막 근무일',def:'2026-12-14',hint:'실제로 마지막으로 일하는 날이에요. 퇴직일은 그다음 날이에요.'}],
+ run(v){const a=qdD(v.in),L=qdD(v.last);if(!a||!L||L<a)return{main:'입사일과 마지막 근무일을 넣어 주세요',sub:[]};
+  const days=Math.round((L-a)/864e5)+1,y1=qdAdd(a,1),sev=y1<=qdAdd(L,0,0,1);
+  let mon=0;for(let k=1;k<=11;k++){if(qdAdd(a,0,k)<=L)mon++}
+  const ann=[];for(let n=1;n<=40;n++){const d=qdAdd(a,n);if(d>L)break;ann.push([n,d,Math.min(25,15+Math.floor((n-1)/2))])}
+  const nextA=qdAdd(a,ann.length+1),gap=Math.round((nextA-L)/864e5),nextDays=Math.min(25,15+Math.floor(ann.length/2));
+  const tips=[];if(!sev){const need=qdAdd(y1,0,0,-1);tips.push([`${qdM(need)}까지 다니면`,`퇴직금 대상 (${Math.round((need-L)/864e5)}일 더)`])}
+  if(gap<=31)tips.push([`${qdM(nextA)}까지 다니면`,`연차 +${nextDays}일 (${gap}일 더)`]);
+  return{main:sev?'퇴직금 대상이에요':'아직 퇴직금 대상이 아니에요',sub:[['일한 기간',null],['계속근로',`${days.toLocaleString()}일`],['퇴직일 (마지막 근무 다음 날)',qdS(qdAdd(L,0,0,1))],
+   ['퇴직금',sev?'받아요 (1년 이상)':'못 받아요 (1년 미만)'],
+   ['연차 (법정 최소, 안 썼다면 수당으로)',null],['1년 미만 동안 생긴 연차',`${mon}일`],...ann.map(([n,d,k])=>[`${n}년째 근로를 마친 다음 날(${qdS(d)})`,`${k}일`]),
+   ...(ann.length?[['가장 최근에 생긴 연차',`${ann[ann.length-1][2]}일 (${qdS(ann[ann.length-1][1])})`]]:[]),['모두 합하면',`${mon+ann.reduce((x,r)=>x+r[2],0)}일`],['지난해 연차는 이미 썼거나 정산됐을 수 있어요. 퇴사 때 남은 연차만 수당으로 받아요.',''],
+   ...(tips.length?[['날짜를 조금 바꾸면',null],...tips]:[]),
+   ['연차는 그 기간 근로를 마친 다음 날에도 회사에 다니고 있어야 생겨요(2021.12 고용노동부 해석).','']]}}});
+CALC_FAQ['quit-date']=[{q:'딱 1년 일하고 그만두면 연차 15일을 받나요?',a:'아니요. 2021년 12월 고용노동부 해석이 바뀌어 1년 근로를 마친 다음 날(366일째)에도 근로관계가 있어야 15일이 생겨요. 365일만 일하고 끝나면 1년 미만 연차(최대 11일)만 받아요.'},{q:'퇴직금은 며칠 일해야 받아요?',a:'계속근로기간이 1년 이상이어야 해요. 마지막 근무일이 입사 1년 뒤 같은 날의 하루 전 이후면 돼요(예: 2025.12.15 입사 → 2026.12.14까지 근무).'},{q:'퇴직일과 마지막 근무일은 달라요?',a:'네, 퇴직일은 보통 마지막 근무일의 다음 날이에요. 계산기는 마지막 근무일을 넣으면 퇴직일을 자동으로 알려 줘요.'},{q:'남은 연차는 돈으로 받나요?',a:'쓰지 못한 연차는 퇴사할 때 연차수당으로 받아요. 금액은 연차수당 계산기나 퇴사하면 받을 돈 계산기로 확인하세요.'},{q:'회사가 연차를 더 많이 주면요?',a:'회사 규정이 법보다 유리하면 회사 규정을 따라요. 이 계산기는 법정 최소 기준이에요.'}];
+LEGAL_BASIS['quit-date']='근로자퇴직급여 보장법 제4조(계속근로기간 1년 미만은 퇴직금 제외), 근로기준법 제60조(연차 15일, 1년 미만 월 1일, 3년 이상 2년마다 1일 가산·최대 25일), 고용노동부 연차유급휴가 행정해석 변경(2021.12.16, 1년 근로를 마친 다음 날 근로관계가 있어야 15일 발생)을 따랐어요.';
+CALC_SRC['quit-date']=()=>'근로기준법 제60조·퇴직급여법 제4조·고용노동부 행정해석(2021.12.16) 기준';
+HOWTO['quit-date']={how:'입사일과 마지막 근무일로 계속근로기간을 세고, 1년이 넘으면 퇴직금 대상이에요. 연차는 매달·매년 근로를 마친 다음 날에도 다니고 있어야 생겨서, 마지막 근무일이 그날을 넘는지 하나씩 확인해요.',tips:['입사 1년 되는 날의 하루 전까지 일하면 퇴직금 대상이에요.','연차 15일은 그다음 날(입사 1년 되는 날)까지 다녀야 생겨요. 하루 차이로 15일이 갈려요.','이미 쓴 연차는 합계에서 빼고 수당을 계산해요.']};
 // 예시: 기본값으로 실제로 계산한 결과 (숫자를 손으로 적지 않아 틀릴 일이 없다)
 function exampleHtml(id){const c=calcs.find(x=>x.id==id);if(!c)return '';const v={};c.fields.forEach(f=>v[f.id]=ex(f));let r;try{r=c.run(v)}catch(e){return ''}
  if(!r||!/\d/.test(String(r.main)))return '';
