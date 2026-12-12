@@ -632,7 +632,7 @@ const WFROM=[['h','시급'],['d','일급'],['w','주급'],['m','월급'],['y','�
 calcs.push({id:'wage',label:'시급 환산 계산기',title:'시급 환산 계산기',group:'employee',
  fields:[{id:'from',type:'select',label:'내가 아는 금액',options:WFROM.map(([v,l])=>({value:v,label:l}))},
   {id:'amt',label:'금액',unit:'원',placeholder:'예: '+RATES.minimumWage},
-  {id:'dh',label:'하루 근무시간',unit:'시간',placeholder:'예: 8'},
+  {id:'dh',label:'하루 일하는 시간',unit:'시간',placeholder:'예: 8',hint:'휴게시간은 빼고 넣어요. 9시~18시에 점심 1시간이면 8시간'},
   {id:'wd',label:'일주일 근무일',unit:'일',placeholder:'예: 5'}],
  run(v){const from=(v.from&&v.from!='0')?v.from:'h',a=+v.amt||0,dh=+v.dh||0,wd=Math.min(+v.wd||0,7);if(!a||!dh||!wd)return{main:'금액과 근무시간을 넣어 주세요',sub:[],related:[]};
   const wh=dh*wd,ju=wh>=15?Math.min(wh,40)/40*8:0,mh=Math.round((wh+ju)*365/7/12);
@@ -640,7 +640,12 @@ calcs.push({id:'wage',label:'시급 환산 계산기',title:'시급 환산 계�
   const min=RATES.minimumWage,rows=[['시급',won(h)],['일급 ('+dh+'시간)',won(h*dh)],['주급 (주휴 포함)',won(h*(wh+ju))],['월급 ('+mh+'시간)',won(h*mh)],['연봉',won(h*mh*12)],
    [ju?`주 ${wh}시간이라 주휴수당 ${Math.round(ju*10)/10}시간분이 포함돼요.`:`주 ${wh}시간이라 주휴수당이 없어요 (15시간 미만).`,''],
    [h+0.5<min?`⚠️ 시급이 ${RATES.minimumWageYear}년 최저시급 ${won(min)}보다 적어요.`:`${RATES.minimumWageYear}년 최저시급은 ${won(min)}이에요.`,'']];
-  const tgt=from=='m'?['연봉',h*mh*12]:from=='h'?['월급',h*mh]:['시급',h];
+  // 이상한 금액 알림: 고른 종류(일급·월급 등)와 금액이 안 맞아 보이면 먼저 확인하게 한다
+  const odd=h>200000?'⚠️ 시급이 '+won(h)+'이나 돼요. 「내가 아는 금액」 종류(시급·일급·주급·월급·연봉)를 맞게 골랐는지 확인해 주세요.':'';
+  if(odd)rows.splice(5,0,[odd,'']);
+  if(from=='y')rows.push(['연봉에 상여금·퇴직금이 포함돼 있으면 그만큼 빼고 넣어야 정확해요.','']);
+  if(from=='w'||from=='m'||from=='y')rows.push(['월급·연봉에는 보통 주휴수당이 들어 있어서, 주휴시간까지 포함한 시간으로 나눠요.','']);
+  const tgt=from=='h'?['월급',h*mh]:['시급',h];
   return{main:`${tgt[0]} ${won(tgt[1])}`,sub:rows,related:[]}}});
 CALC_FAQ['wage']=[{q:'월 209시간은 어디서 나왔나요?',a:'주 40시간에 주휴시간 8시간을 더한 48시간에, 한 달 평균 주 수(365 ÷ 7 ÷ 12 ≈ 4.345주)를 곱한 값이에요. 48 × 4.345 ≈ 209시간.'},{q:'주휴수당은 언제 포함되나요?',a:'일주일에 일하기로 한 시간이 15시간 이상일 때 포함돼요. 주 40시간이면 8시간분, 그보다 짧으면 근무시간에 비례해서 줄어요.'}];
 LEGAL_BASIS['wage']='주휴수당은 근로기준법 제55조, 주 15시간 미만 예외는 제18조 제3항을 따라요. 최저시급은 고용노동부 고시(2026년 10,320원) 기준이에요.';
@@ -1424,7 +1429,7 @@ function calcList(){const D=calcDir();return `<h1 class="h1">모든 계산기</h
  <div class="mcol mcol3">${D.map(G=>`<section class="cardx hcard cgrp" id="g-${G.g}"><p class="hct">${G.t}</p>${G.subs.flatMap(s=>s[1]).map(k=>{const c=ALLC().find(x=>x.id==k);return A('c-'+k,'hrow',`<b>${c.title}</b>`)}).join('')}</section>`).join('')}</div>${foot}`}
 const ex=f=>f.def=='today'?todayK():f.def!=null?f.def:f.type=='seg'?f.options[0].value:f.type=='select'?'0':((f.placeholder||'').match(/[\d.]+/)||[''])[0];
 const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 나와요',
- wage:'시급을 넣으면 주휴수당을 포함한 월급으로 바꿔 드려요',unemployment:'퇴사 전 급여와 나이, 가입 기간으로 실업급여를 계산해요',resign:'퇴직금, 남은 연차수당, 실업급여를 한 번에 더해 봐요',
+ wage:'일급·주급·월급·연봉을 넣으면 휴게시간 뺀 실제 시급으로, 시급을 넣으면 월급으로 바꿔 드려요',unemployment:'퇴사 전 급여와 나이, 가입 기간으로 실업급여를 계산해요',resign:'퇴직금, 남은 연차수당, 실업급여를 한 번에 더해 봐요',
  parttime:'요일별 근무시간을 넣으면 주휴수당까지 더한 알바 월급이 나와요',overtime:'연장·야간·휴일에 일한 시간으로 가산수당을 계산해요','minwage-check':'내 시급이 올해 최저임금보다 많은지 확인해요',
  'labor-cost':'직원 한 명을 쓸 때 월급에 더해 드는 보험료까지 계산해요','split-14h':'한 명을 쓸 때와 주 15시간 미만으로 나눠 쓸 때 비용을 비교해요','daily-worker-tax':'일당에서 떼는 세금과 실제로 받는 돈을 계산해요',
  'card-fee':'카드 결제 금액에서 수수료를 빼고 통장에 들어오는 돈을 계산해요',vat:'공급가액이나 합계를 넣으면 부가세 10%를 나눠 드려요',
@@ -1492,13 +1497,14 @@ function nFieldsHtml(id,fs){let out='';for(let k=0;k<fs.length;k++){const f=fs[k
 // ── 계산기 화면 틀: 결과 문장 → 입력 → 세부 결과 → 초기화·공유 → 기준 / 접힌 설명 / 전체 목록. PC 는 왼쪽 목록 ──
 function splitMain(m){const x=String(m).match(/^(.*?)\s*([−-]?\s?[\d,]+원.*)$/);return x&&x[1]?[x[1],x[2]]:['',String(m)]}
 // 결과 한 문장. {n} 자리에 결과 금액이 들어가요.
-const SAY={salary:'월 실수령액은 {n}이에요.',insurance:'매달 4대보험으로 {n}을 내요.',wage:'월급으로 바꾸면 {n}이에요.',severance:'퇴직금은 {n}이에요.',resign:'퇴사하면 모두 {n}을 받아요.',
+const SAY={salary:'월 실수령액은 {n}이에요.',insurance:'매달 4대보험으로 {n}을 내요.',severance:'퇴직금은 {n}이에요.',resign:'퇴사하면 모두 {n}을 받아요.',
  'annual-leave':'연차수당은 {n}이에요.','weekly-rest':'주휴수당은 {n}이에요.','labor-cost':'직원 1명에 매달 {n}이 들어요.',deposit:'만기에 {n}을 받아요.',savings:'만기에 {n}을 받아요.',
  'card-fee':'통장에 {n}이 들어와요.','daily-worker-tax':'하루에 {n}을 받아요.',loan:null};
 function sumHtml(id,r){const m=String(r.main||''),warn=/^⚠️/.test(m),n=((m.match(/[−-]?\s?[\d,]+원/)||[])[0]||'').trim();
  if(warn)return `<span class="warn">${m}</span>`;
  if(SAY[id]&&n)return SAY[id].replace('{n}',`<b>${n}</b>`);
  const [l,v]=splitMain(m);
+ if(id=='wage'&&n&&l)return `${l}으로 바꾸면 <b>${n}</b>이에요.`;
  if(id=='loan'&&n){const L={'매달':'매달 {n}씩 갚아요.','첫 달':'첫 달에 {n}을 갚아요.','매달 이자':'매달 이자로 {n}을 내요.'}[l];if(L)return L.replace('{n}',`<b>${n}</b>`)}
  return l?`${l} <b>${v}</b>`:`<b>${v}</b>`}
 function calcRun(id){const c=calcs.find(x=>x.id==id);try{return c.run(CV[id])}catch(e){return null}}
