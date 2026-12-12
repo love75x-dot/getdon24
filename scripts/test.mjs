@@ -92,6 +92,9 @@ console.log(`판매점 ${files.length}개 회차 검사`);
     ['soldier-pay', { mil: '18', m: '550000', n: '18', rate: '0' }, { '복무 기간 월급 합계': '20,100,000원', '정부 매칭지원금 (100%)': '+ 9,900,000원', main: '전역할 때 적금 19,800,000원' }],
     ['wage', { from: 'm', amt: '3000000', dh: '8', wd: '5' }, { main: '시급 14,354원', '연봉': '36,000,000원' }],
     ['wage', { from: 'h', amt: '10320', dh: '8', wd: '5' }, { main: '월급 2,156,880원' }],
+    ['salary', { annual: '', nonTaxable: '20', dependents: '1', kids: '0' }, { main: '연봉을 넣어 주세요' }],
+    ['percent', { mode: 'ratio', a: '50000', b: '20' }, { main: '50,000은 20의 250,000%' }],
+    ['soldier-pay', { mil: '21', m: '550000', n: '', rate: '0' }, { main: '전역할 때 적금 23,100,000원' }],
     ['car-tax', { fuel: 'ev', year: String(new Date().getFullYear()) }, { '1년 합계': '130,000원' }],
   ];
   for (const [id, v, exp] of CASES) {

@@ -630,7 +630,8 @@ LEGAL_BASIS['resign']='퇴직금은 근로자퇴직급여 보장법 제8조, 연
 // 시급 ↔ 일급·주급·월급·연봉 환산 (주휴수당 포함). 월 시간 = (주 근무시간 + 주휴시간) × 365 ÷ 7 ÷ 12, 반올림 (주 40시간이면 209시간)
 const WFROM=[['h','시급'],['d','일급'],['w','주급'],['m','월급'],['y','연봉']];
 calcs.push({id:'wage',label:'시급 환산 계산기',title:'시급 환산 계산기',group:'employee',
- fields:[{id:'from',type:'select',label:'내가 아는 금액',options:WFROM.map(([v,l])=>({value:v,label:l}))},
+ fields:[{id:'from',type:'select',label:'내가 아는 금액',options:WFROM.map(([v,l])=>({value:v,label:l})),
+   onset(v){const m=RATES.minimumWage,ex={h:m,d:m*8,w:m*48,m:m*209,y:m*209*12},cur=+String(v.amt||'').replace(/,/g,'');if(!cur||Object.values(ex).includes(cur))v.amt=String(ex[v.from]||m)}},
   {id:'amt',label:'금액',unit:'원',placeholder:'예: '+RATES.minimumWage},
   {id:'dh',label:'하루 일하는 시간',unit:'시간',placeholder:'예: 8',hint:'휴게시간은 빼고 넣어요. 9시~18시에 점심 1시간이면 8시간'},
   {id:'wd',label:'일주일 근무일',unit:'일',placeholder:'예: 5'}],
@@ -645,8 +646,10 @@ calcs.push({id:'wage',label:'시급 환산 계산기',title:'시급 환산 계�
   if(odd)rows.splice(5,0,[odd,'']);
   if(from=='y')rows.push(['연봉에 상여금·퇴직금이 포함돼 있으면 그만큼 빼고 넣어야 정확해요.','']);
   if(from=='w'||from=='m'||from=='y')rows.push(['월급·연봉에는 보통 주휴수당이 들어 있어서, 주휴시간까지 포함한 시간으로 나눠요.','']);
+  if(from!='h'&&h<RATES.minimumWage*0.3&&!odd)rows.splice(5,0,['⚠️ 시급이 '+won(h)+'밖에 안 돼요. 「내가 아는 금액」 종류를 맞게 골랐는지, 금액을 그 종류로 넣었는지 확인해 주세요.','']);
+  const bad=odd||(from!='h'&&h<RATES.minimumWage*0.3);
   const tgt=from=='h'?['월급',h*mh]:['시급',h];
-  return{main:`${tgt[0]} ${won(tgt[1])}`,sub:rows,related:[]}}});
+  return{main:bad?'⚠️ 금액 종류(시급·일급·주급·월급·연봉)와 금액을 확인해 주세요':`${tgt[0]} ${won(tgt[1])}`,sub:rows,related:[]}}});
 CALC_FAQ['wage']=[{q:'월 209시간은 어디서 나왔나요?',a:'주 40시간에 주휴시간 8시간을 더한 48시간에, 한 달 평균 주 수(365 ÷ 7 ÷ 12 ≈ 4.345주)를 곱한 값이에요. 48 × 4.345 ≈ 209시간.'},{q:'주휴수당은 언제 포함되나요?',a:'일주일에 일하기로 한 시간이 15시간 이상일 때 포함돼요. 주 40시간이면 8시간분, 그보다 짧으면 근무시간에 비례해서 줄어요.'}];
 LEGAL_BASIS['wage']='주휴수당은 근로기준법 제55조, 주 15시간 미만 예외는 제18조 제3항을 따라요. 최저시급은 고용노동부 고시(2026년 10,320원) 기준이에요.';
 // 알바 월급 계산기: 출퇴근·휴게시간·요일로 주급·월급, 주휴수당 성립 여부
@@ -742,12 +745,14 @@ function depInt(P,r,n,how){return how=='c'?P*(Math.pow(1+r/12,n)-1):P*r*n/12}
 function savInt(M,r,n,how){const i=r/12;if(!i)return 0;return how=='c'?M*((1+i)*(Math.pow(1+i,n)-1)/i-n):M*i*n*(n+1)/2}
 // ── 생활 계산 도구 (법·단위로 고정된 기준만) ──
 const nf=(x,d=2)=>{const r=Math.round(x*10**d)/10**d;return r.toLocaleString('ko-KR',{maximumFractionDigits:d})};
+// 숫자 뒤 조사 은/는: 읽었을 때 받침이 있으면 '은' (예: 50,000은, 20은, 5는)
+const eunNeun=x=>{const t=String(nf(x)).replace(/,/g,'');let d;if(t.includes('.'))d=t.slice(-1);else{const z=(t.match(/0+$/)||[''])[0].length;if(z&&z<t.length)return z%4==0&&z>=12?'는':'은';d=t.slice(-1)}return '24590'.includes(d)&&d!='0'?'는':'은'};
 calcs.push({id:'percent',label:'퍼센트 계산기',title:'퍼센트 계산기',group:'money',
  fields:[{id:'mode',type:'seg',label:'계산',options:[{value:'of',label:'A의 B%'},{value:'ratio',label:'A는 B의 몇 %'},{value:'chg',label:'A→B 변화율'},{value:'add',label:'A를 B% 올리기'}]},
   {id:'a',label:'A',placeholder:'예: 50000'},{id:'b',label:'B',placeholder:'예: 20'}],
  run(v){const a=+v.a||0,b=+v.b||0,m=v.mode||'of';
   if(m=='of')return{main:`${nf(a)}의 ${nf(b)}%는 ${nf(a*b/100)}`,sub:[['계산식',`${nf(a)} × ${nf(b)} ÷ 100`],['결과',nf(a*b/100)]]};
-  if(m=='ratio'){if(!b)return{main:'B에 0이 아닌 수를 넣어 주세요',sub:[]};return{main:`${nf(a)}는 ${nf(b)}의 ${nf(a/b*100)}%`,sub:[['계산식',`${nf(a)} ÷ ${nf(b)} × 100`],['결과',nf(a/b*100)+'%']]}}
+  if(m=='ratio'){if(!b)return{main:'B에 0이 아닌 수를 넣어 주세요',sub:[]};return{main:`${nf(a)}${eunNeun(a)} ${nf(b)}의 ${nf(a/b*100)}%`,sub:[['계산식',`${nf(a)} ÷ ${nf(b)} × 100`],['결과',nf(a/b*100)+'%']]}}
   if(m=='chg'){if(!a)return{main:'A에 0이 아닌 수를 넣어 주세요',sub:[]};const r=(b-a)/a*100;return{main:`${nf(a)} → ${nf(b)}, ${r>=0?nf(r)+'% 올랐어요':nf(-r)+'% 내렸어요'}`,sub:[['차이',nf(b-a)],['변화율',(r>=0?'+':'')+nf(r)+'%'],['계산식',`(${nf(b)} − ${nf(a)}) ÷ ${nf(a)} × 100`]]}}
   return{main:`${nf(a)}에서 ${nf(b)}% 올리면 ${nf(a*(1+b/100))}`,sub:[[`${nf(b)}% 올리면`,nf(a*(1+b/100))],[`${nf(b)}% 내리면`,nf(a*(1-b/100))],['늘거나 주는 양',nf(a*b/100)]]}}});
 CALC_FAQ['percent']=[{q:'변화율과 %p는 뭐가 달라요?',a:'금리가 3%에서 4%가 되면 1%p(퍼센트포인트) 올랐다고 해요. 변화율로는 (4−3)÷3×100 = 약 33.3% 오른 거예요.'},{q:'20% 할인 후 다시 20% 올리면 원래 가격인가요?',a:'아니에요. 10,000원을 20% 내리면 8,000원, 다시 20% 올리면 9,600원이에요. 기준 금액이 달라져서 그래요.'}];
@@ -1460,7 +1465,7 @@ const fieldHtml0=(id,f)=>f.type=='date'?`<label class="fl2" for="f-${f.id}">${f.
  :f.type=='time'?`<div class="tcell"><label class="fl2" for="f-${f.id}">${f.label}</label>${tpBtn('f-'+f.id,CV[id][f.id],`CV['${id}']['${f.id}']=v;runC('${id}')`)}</div>`:null;
 // half 칸(시간 입력)은 두 개씩 한 줄에
 function fieldsHtml(id,fs){let out='';for(let k=0;k<fs.length;k++){const f=fs[k];if(f.half){const g=fs[k+1]&&fs[k+1].half?fs[++k]:null;out+=`<div class="tpair">${fieldHtml(id,f)}${g?fieldHtml(id,g):''}</div>`}else out+=fieldHtml(id,f)}return out}
-const fieldHtml=(id,f,big)=>fieldHtml0(id,f)!=null?fieldHtml0(id,f):f.type=='seg'?`<div class="seg mseg" role="group" aria-label="${f.label}">${f.options.map(o=>`<button type="button" class="${CV[id][f.id]==o.value?'on':''}" onclick="CV['${id}']['${f.id}']='${o.value}';render()">${o.label}</button>`).join('')}</div>`:`<label class="fl2" for="f-${f.id}">${f.label}</label>`+(f.type=='select'?`<select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(CV[id][f.id])?'selected':''}>${o.label}</option>`).join('')}</select>`:`<div class="inw"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(CV[id][f.id])}" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="un">${f.unit}</span>`:''}</div>`)+(f.hint?`<p class="note">${f.hint}</p>`:'');
+const fieldHtml=(id,f,big)=>fieldHtml0(id,f)!=null?fieldHtml0(id,f):f.type=='seg'?`<div class="seg mseg" role="group" aria-label="${f.label}">${f.options.map(o=>`<button type="button" class="${CV[id][f.id]==o.value?'on':''}" onclick="CV['${id}']['${f.id}']='${o.value}';render()">${o.label}</button>`).join('')}</div>`:`<label class="fl2" for="f-${f.id}">${f.label}</label>`+(f.type=='select'?`<select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;${f.onset?`fOnset('${id}','${f.id}')`:`runC('${id}')`}">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(CV[id][f.id])?'selected':''}>${o.label}</option>`).join('')}</select>`:`<div class="inw"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(CV[id][f.id])}" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="un">${f.unit}</span>`:''}</div>`)+(f.hint?`<p class="note">${f.hint}</p>`:'');
 const rwH=(a,b)=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`;
 function resHtml(id){const c=calcs.find(x=>x.id==id),v=CV[id];
  if(c.dual){const a=wht33(+v.contract||0),b=rev33(+v.net||0),
@@ -1488,7 +1493,7 @@ function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
  const H=f.hint?`<p class="fh" hidden>${f.hint}</p>`:'';
  if(f.type=='seg')return `<div class="fseg" role="radiogroup" aria-label="${f.label}">${f.options.map(o=>`<button type="button" role="radio" aria-checked="${v==o.value}" class="${v==o.value?'on':''}" onclick="CV['${id}']['${f.id}']='${o.value}';render()">${o.label}</button>`).join('')}</div>`;
- if(f.type=='select')return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(v)?'selected':''}>${o.label}</option>`).join('')}</select></div></div>${H}`;
+ if(f.type=='select')return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;${f.onset?`fOnset('${id}','${f.id}')`:`runC('${id}')`}">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(v)?'selected':''}>${o.label}</option>`).join('')}</select></div></div>${H}`;
  if(f.type=='date')return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><input type="date" id="f-${f.id}" value="${v||''}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')"></div></div>${H}`;
  const o=fieldHtml0(id,f);if(o!=null)return o;
  return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(v)}" onfocus="this.select()" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="u">${typeof f.unit=='function'?f.unit(CV[id]):f.unit}</span>`:''}</div></div>${H}`}
@@ -1500,13 +1505,23 @@ function splitMain(m){const x=String(m).match(/^(.*?)\s*([−-]?\s?[\d,]+원.*)$
 const SAY={salary:'월 실수령액은 {n}이에요.',insurance:'매달 4대보험으로 {n}을 내요.',severance:'퇴직금은 {n}이에요.',resign:'퇴사하면 모두 {n}을 받아요.',
  'annual-leave':'연차수당은 {n}이에요.','weekly-rest':'주휴수당은 {n}이에요.','labor-cost':'직원 1명에 매달 {n}이 들어요.',deposit:'만기에 {n}을 받아요.',savings:'만기에 {n}을 받아요.',
  'card-fee':'통장에 {n}이 들어와요.','daily-worker-tax':'하루에 {n}을 받아요.',loan:null};
+// 계산기 요약(main)을 해요체 문장으로. 마지막 $n 이 굵은 금액
+const SAYRE=[[/^수당 합계 (.+원)$/,'수당은 모두 $1이에요.'],[/^실업급여 총 (.+원)$/,'실업급여는 모두 $1이에요.'],[/^(\d+)년 뒤 (.+원)$/,'$1년 뒤 $2이 돼요.'],
+ [/^매달 (.+원)씩$/,'매달 $1씩 모으면 돼요.'],[/^최대 중개보수 (.+원)$/,'중개보수는 최대 $1이에요.'],[/^\d+년 자동차세 (.+원)$/,'1년 자동차세는 $1이에요.'],[/^보증료 (.+원)$/,'보증료는 $1이에요.'],
+ [/^수수료 (.+원)$/,'중도상환수수료는 $1이에요.'],[/^만기에 (.+원)$/,'만기에 $1을 받아요.'],[/^전역할 때 적금 (.+원)$/,'전역할 때 적금으로 $1을 받아요.'],[/^복무 기간 월급 합계 (.+원)$/,'복무 기간 월급은 모두 $1이에요.'],
+ [/^휴직 기간 합계 (.+원)$/,'휴직 기간에 모두 $1을 받아요.'],[/^두 사람 합계 (.+원)$/,'두 사람이 모두 $1을 받아요.'],[/^한 달 (.+원)$/,'한 달에 $1을 받아요.'],[/^(.+원) 환급 예상$/,'약 $1을 돌려받을 것 같아요.'],[/^(.+원) 추가납부 예상$/,'약 $1을 더 낼 것 같아요.'],
+ [/^약 (.+원) 돌려받아요$/,'약 $1을 돌려받아요.'],[/^약 (.+원) 더 내요$/,'약 $1을 더 내야 해요.'],[/^합계 (.+원)$/,'부가세를 더하면 $1이에요.'],[/^([AB])사 조건이 월 (.+원) 더 많아요$/,'$1사가 한 달에 $2 더 많아요.'],
+ [/^(\d+)명 고용이 월 (.+원) 더 나가요$/,'$1명 고용이 한 달에 $2 더 들어요.']];
 function sumHtml(id,r){const m=String(r.main||''),warn=/^⚠️/.test(m),n=((m.match(/[−-]?\s?[\d,]+원/)||[])[0]||'').trim();
  if(warn)return `<span class="warn">${m}</span>`;
  if(SAY[id]&&n)return SAY[id].replace('{n}',`<b>${n}</b>`);
  const [l,v]=splitMain(m);
  if(id=='wage'&&n&&l)return `${l}으로 바꾸면 <b>${n}</b>이에요.`;
+ for(const [re,t] of SAYRE){const x=m.match(re);if(x)return t.replace(/\$(\d)/g,(_,i)=>i==t.match(/\$(\d)/g).slice(-1)[0].slice(1)?`<b>${x[i]}</b>`:x[i])}
  if(id=='loan'&&n){const L={'매달':'매달 {n}씩 갚아요.','첫 달':'첫 달에 {n}을 갚아요.','매달 이자':'매달 이자로 {n}을 내요.'}[l];if(L)return L.replace('{n}',`<b>${n}</b>`)}
  return l?`${l} <b>${v}</b>`:`<b>${v}</b>`}
+// 선택 칸을 바꿀 때 다른 칸을 맞춰 주는 경우(예: 시급 환산에서 '월급'을 고르면 예시 금액도 월급으로)
+function fOnset(id,fid){const f=calcs.find(x=>x.id==id).fields.find(x=>x.id==fid);f.onset(CV[id]);render()}
 function calcRun(id){const c=calcs.find(x=>x.id==id);try{return c.run(CV[id])}catch(e){return null}}
 function nResHtml(id){const r=calcRun(id);if(!r)return '<p class="fn">숫자를 확인해 주세요.</p>';const notes=[],key=((String(r.main).match(/[\d,]{2,}원/)||[])[0]||'#'),sub=r.sub||[],last=sub.map(x=>String(x[1]).trim()).lastIndexOf(key);
  const rows=sub.map(([a,b],i)=>b===null?`<div class="ro sec">${a}</div>`:b===''?(notes.push(a),''):`<div class="ro${i==last?' hi':''}"><span>${a}</span><output>${b}</output></div>`).join('');
@@ -1634,7 +1649,7 @@ calcs.push({id:'soldier-pay',label:'병사 월급·적금',title:'병사 월급�
  disclaimerExtra:'진급 최저복무기간대로 진급한다고 보고 계산했어요. 진급심사에서 누락되면 그만큼 늦어져요. 적금 이자는 은행마다 달라 넣은 금리로 단리 계산했고, 매칭지원금은 만기까지 유지해야 받아요.',
  fields:[{id:'mil',type:'seg',label:'군 (복무 개월)',options:[{value:'18',label:'육군·해병 18'},{value:'20',label:'해군 20'},{value:'21',label:'공군 21'}]},
   {id:'m',label:'적금 월 납입액',unit:'원',placeholder:'예: 550000',hint:'두 은행에 나눠 한 사람이 월 최대 55만 원까지 넣어요.'},
-  {id:'n',label:'적금 넣는 개월 수',unit:'개월',placeholder:'예: 18',hint:'입대 후 바로 가입하면 복무 기간과 같아요. 남은 복무가 1개월 이상이어야 가입할 수 있어요.'},
+  {id:'n',label:'적금 넣는 개월 수',unit:'개월',def:'',placeholder:'비우면 복무 기간 전체',hint:'입대 후 바로 가입하면 복무 기간과 같아요. 남은 복무가 1개월 이상이어야 가입할 수 있어요.'},
   {id:'rate',label:'적금 금리',unit:'%',placeholder:'예: 5',hint:'은행 상품마다 달라요. 정책브리핑은 연 5% 수준이라고 안내했어요.'}],
  run(v){const S=+v.mil||18,mon=[2,6,6,S-14],M=Math.min(+v.m||0,55e4),n=Math.min(+v.n||S,24),r=(+v.rate||0)/100;
   const pay=SOLP.map(([k,p],i)=>[k,p,mon[i]]),tot=pay.reduce((s,[,p,k])=>s+p*k,0);
@@ -1866,6 +1881,13 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  if(tabOf(cur)=='lotto')v=v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"');
  const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';return sn?`<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`:v}
 function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,gpay:gpPage,rates:ratesPage,scam:scamPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
+// 꼭 필요한 칸이 비었거나 0이면 이상한 결과(0원, 마이너스) 대신 무엇을 넣을지 알려 준다
+const NEED={salary:[['annual','연봉을 넣어 주세요']],'salary-compare':[['annualA','A사 연봉을 넣어 주세요'],['annualB','B사 연봉을 넣어 주세요']],insurance:[['monthly','월급을 넣어 주세요']],
+ 'annual-leave':[['hourlyWage','시급을 넣어 주세요'],['unusedDays','남은 연차 일수를 넣어 주세요']],'weekly-rest':[['hourly','시급을 넣어 주세요']],'tax-refund':[['netIncome','작년 총소득을 넣어 주세요']],
+ 'labor-cost':[['monthlyWage','직원 월급을 넣어 주세요']],'minwage-check':[['monthlyPay','월급을 넣어 주세요',v=>(v.mode||'month')=='month'],['hourly','시급을 넣어 주세요',v=>v.mode=='hour']],
+ 'daily-worker-tax':[['dailyWage','일당을 넣어 주세요']],'card-fee':[['amount','결제 금액을 넣어 주세요']],parttime:[['hourly','시급을 넣어 주세요',v=>(v.mode||'hour')=='hour'],['daily','일당을 넣어 주세요',v=>v.mode=='day']],
+ percent:[['a','A에 숫자를 넣어 주세요']]};
+calcs.forEach(c=>{const nd=NEED[c.id];if(!nd)return;const run=c.run;c.run=function(v){v=v||{};for(const [k,msg,when] of nd)if((!when||when(v))&&!(+v[k]>0))return{main:msg,sub:[],related:[]};return run.call(this,v)}});
 function render(){document.getElementById('tabs').innerHTML=tabsHtml();
  const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));if(cur=='rates')rtLoad();if(cur=='find')gvLoad();tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
