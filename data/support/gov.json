@@ -8906,6 +8906,38 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128413",
+  "name": "[경기] 2027년 서울리빙디자인페어 참가업체 모집 공고",
+  "host": "경기도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-18",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128413",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128430",
+  "name": "[경남] 통영시 2027년 보스턴 국제수산박람회 참가업체 모집 공고",
+  "host": "경상남도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-18",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128430",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000126296",
   "name": "[제주] 서귀포시 2026년 소상공인 출산급여 지원사업 공고",
   "host": "제주특별자치도",
@@ -9083,6 +9115,22 @@
   "start": "2026-12-15",
   "end": "2026-12-21",
   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128408",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128429",
+  "name": "[전남광주] 진도군 2027년 청정 농수산물 TV홈쇼핑 방송 판매 지원사업 신청 모집 공고",
+  "host": "전남광주통합특별시",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-21",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128429",
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-16"
@@ -9322,6 +9370,22 @@
   "firstSeen": "2026-12-11"
  },
  {
+  "id": "biz-PBLN_000000000128415",
+  "name": "독일 아헨대학 연계 글로벌 기술협력 및 공동 R&D 기획 지원 참여기업ㆍ연구기관 모집 공고 (4극3특 전북특별자치도지역자율R&D사업 오픈이노베이션 랩)",
+  "host": "과학기술정보통신부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2026-12-22",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128415",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000128233",
   "name": "2027년 창업중심대학 신규 주관기관 모집 공고",
   "host": "중소벤처기업부",
@@ -9440,6 +9504,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-14"
+ },
+ {
+  "id": "biz-PBLN_000000000128431",
+  "name": "[충남] 천안시 2027년 바로셀로나 MWC 참여기업 모집 공고(글로벌 액셀러레이팅 지원사업)",
+  "host": "충청남도",
+  "target": "창업벤처",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2026-12-23",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128431",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
  },
  {
   "id": "biz-PBLN_000000000118467",
@@ -9687,6 +9767,38 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128412",
+  "name": "[경기] 부천시 2027년 SXSW Expo(South by Southwest Expo 2027) 참가기업 모집 공고",
+  "host": "경기도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-24",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128412",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128417",
+  "name": "[대구] 달서구 2026년 안심식당 신규업소 모집 공고",
+  "host": "대구광역시",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-24",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128417",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000126930",
   "name": "2027년 한국표준과학연구원(KRISS) 기술홈닥터 지원사업 참여기업 모집 공고",
   "host": "과학기술정보통신부",
@@ -9762,6 +9874,22 @@
   "start": "2026-12-14",
   "end": "2026-12-27",
   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128396",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128424",
+  "name": "2027년 일본 도쿄 K-F&B 판로 정착 및 수출 확대 수출컨소시엄 참여기업 모집 수정 공고(FOODEX JAPAN 2027 & 팝업스토어)",
+  "host": "경상남도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2026-12-27",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128424",
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-16"
@@ -9969,6 +10097,20 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128427",
+  "name": "[세종] 2027년 (예비)마을기업 모집 공고",
+  "host": "세종특별자치시",
+  "target": "마을기업",
+  "tags": [],
+  "amount": "",
+  "start": "2026-12-21",
+  "end": "2026-12-28",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128427",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000117303",
   "name": "[경남] 거제시 2026년 조선협력사 중소기업 육성자금 연장 지원 계획 공고",
   "host": "경상남도",
@@ -10121,6 +10263,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-14"
+ },
+ {
+  "id": "biz-PBLN_000000000128422",
+  "name": "2027년 H-E-B Central Market 유통망 입점 지원 사업 공고",
+  "host": "농림축산식품부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2026-12-30",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128422",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
  },
  {
   "id": "biz-PBLN_000000000092578",
@@ -11653,6 +11811,38 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128416",
+  "name": "2027년 일본 도쿄 반려동물용품 전시회 (INTERPETS) 한국관 참가기업 모집 공고",
+  "host": "산업통상부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2026-12-31",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128416",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128420",
+  "name": "2026년 스타트업 법률 및 규제애로 해소 유공 포상 후보자 모집 공고",
+  "host": "중소벤처기업부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2026-12-31",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128420",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000128406",
   "name": "[충남] 태안군 2027년 청년어촌정착 지원사업 모집 공고",
   "host": "충청남도",
@@ -11665,6 +11855,22 @@
   "start": "2026-12-15",
   "end": "2027-01-04",
   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128406",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128414",
+  "name": "대ㆍ중견기업 오픈이노베이션 기술협업이음 프로그램 포스코 연계 비즈니스 밋업 참가기업ㆍ연구기관 모집 공고(4극3특 전북특별자치도지역자율R&D사업 오픈이노베이션 랩)",
+  "host": "과학기술정보통신부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2027-01-04",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128414",
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-16"
@@ -11684,6 +11890,20 @@
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-08"
+ },
+ {
+  "id": "biz-PBLN_000000000128426",
+  "name": "[전북] 2027년 마을기업 지정 모집 공고",
+  "host": "전북특별자치도",
+  "target": "마을기업",
+  "tags": [],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2027-01-05",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128426",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
  },
  {
   "id": "biz-PBLN_000000000128085",
@@ -11848,6 +12068,22 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128428",
+  "name": "[전남광주] 곡성군 2027년 공동영농 확산지원 사업자 모집 공고",
+  "host": "전남광주통합특별시",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2027-01-08",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128428",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000127941",
   "name": "2027년 춘계(27 F/W) 서울패션위크 트레이드쇼 기업관 모집 공고",
   "host": "서울특별시",
@@ -11923,6 +12159,22 @@
   "start": "2027-01-02",
   "end": "2027-01-14",
   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128404",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128411",
+  "name": "2027년 1분기(56차) 사업재편지원사업 참여기업 모집 공고",
+  "host": "산업통상부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-15",
+  "end": "2027-01-14",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128411",
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-16"
@@ -12102,6 +12354,22 @@
   "firstSeen": "2026-11-26"
  },
  {
+  "id": "biz-PBLN_000000000128419",
+  "name": "2027년 스마트팜 컨소시엄 해외 수주지원사업 참가기업 모집 공고",
+  "host": "농림축산식품부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2027-02-05",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128419",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
   "id": "biz-PBLN_000000000128332",
   "name": "2027년 중국 광저우 세라믹 공급망 체인 수출컨소시엄 참여기업 모집 공고",
   "host": "중소벤처기업부",
@@ -12164,6 +12432,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-11-19"
+ },
+ {
+  "id": "biz-PBLN_000000000128425",
+  "name": "2027년 우수조달공동상표 물품 지정계획 공고",
+  "host": "조달청",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2027-01-04",
+  "end": "2027-09-17",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128425",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
  },
  {
   "id": "biz-PBLN_000000000128302",
@@ -27668,6 +27952,54 @@
   "start": "",
   "end": "",
   "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128398",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128410",
+  "name": "[전북] 정읍시 2026년 중소기업육성기금 지원계획 변경 공고",
+  "host": "전북특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "",
+  "end": "",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128410",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128418",
+  "name": "2026년 바이오헬스 글로벌 수출부대비용 지원 신청 공고(지원 확대)",
+  "host": "보건복지부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "",
+  "end": "",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128418",
+  "source": "기업마당",
+  "checkedAt": "2026-12-16",
+  "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128423",
+  "name": "2027년 기업훈련 탄력운영제 참여기업 모집 공고",
+  "host": "고용노동부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "",
+  "end": "",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128423",
   "source": "기업마당",
   "checkedAt": "2026-12-16",
   "firstSeen": "2026-12-16"
