@@ -9386,6 +9386,38 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128444",
+  "name": "[경남] 김해시 제42회 국제의료기기ㆍ병원설비 전시회(KIMES 2027) 참가 기업 모집 연장 공고",
+  "host": "경상남도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2026-12-22",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128444",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128449",
+  "name": "[전북] 부안군 2027년 국산 콩 가공산업화 지원사업 신청 공고",
+  "host": "전북특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-17",
+  "end": "2026-12-22",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128449",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
   "id": "biz-PBLN_000000000128233",
   "name": "2027년 창업중심대학 신규 주관기관 모집 공고",
   "host": "중소벤처기업부",
@@ -9520,6 +9552,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128439",
+  "name": "[강원] 2026년 2차 해외 온라인 마케팅 지원 참가기업 모집 공고(베트남권)",
+  "host": "강원특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2026-12-23",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128439",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  },
  {
   "id": "biz-PBLN_000000000118467",
@@ -10109,6 +10157,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128435",
+  "name": "2027년 WHX(World Health Expo) Dubai 부스 참여 기업 모집 공고",
+  "host": "산업통상부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2026-12-28",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128435",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  },
  {
   "id": "biz-PBLN_000000000117303",
@@ -11843,6 +11907,53 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128437",
+  "name": "[경북] 경주시 2026년 2차 청년 新골든 창업특구 조성사업 6차년도 청년참여자(팀) 추가모집 공고",
+  "host": "경상북도",
+  "target": "창업벤처",
+  "tags": [
+   "소상공인",
+   "청년"
+  ],
+  "amount": "",
+  "start": "2026-12-11",
+  "end": "2026-12-31",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128437",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128438",
+  "name": "[인천] 2026년 피지컬 AI 모사ㆍ가상환경 실증 지원사업 참여기업 모집 공고",
+  "host": "인천광역시",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2026-12-31",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128438",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128447",
+  "name": "[충북] 2027년 마을기업 육성사업 모집 공고",
+  "host": "충청북도",
+  "target": "마을기업",
+  "tags": [],
+  "amount": "",
+  "start": "2026-12-21",
+  "end": "2026-12-31",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128447",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
   "id": "biz-PBLN_000000000128406",
   "name": "[충남] 태안군 2027년 청년어촌정착 지원사업 모집 공고",
   "host": "충청남도",
@@ -11970,6 +12081,22 @@
   "firstSeen": "2026-12-09"
  },
  {
+  "id": "biz-PBLN_000000000128432",
+  "name": "[충북] 2027년 이차전지 기술시장 경쟁력강화 지원 사업 Inter Battery 참가기업 모집 공고",
+  "host": "충청북도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-21",
+  "end": "2027-01-06",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128432",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
   "id": "biz-PBLN_000000000128340",
   "name": "[강원] 2027년 석탄산업전환지역 창업활성화 지원사업 모집 공고",
   "host": "강원특별자치도",
@@ -12084,6 +12211,38 @@
   "firstSeen": "2026-12-16"
  },
  {
+  "id": "biz-PBLN_000000000128448",
+  "name": "[경북] 문경시 2027년 농업현대화사업 추진계획 공고",
+  "host": "경상북도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-11",
+  "end": "2027-01-08",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128448",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128433",
+  "name": "2026년 CCUS 설비ㆍ기자재 상용화 지원 수혜기업 1차년도 모집 공고",
+  "host": "기후에너지환경부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2027-01-10",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128433",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
   "id": "biz-PBLN_000000000127941",
   "name": "2027년 춘계(27 F/W) 서울패션위크 트레이드쇼 기업관 모집 공고",
   "host": "서울특별시",
@@ -12100,6 +12259,22 @@
   "firstSeen": "2026-11-19"
  },
  {
+  "id": "biz-PBLN_000000000128436",
+  "name": "2027년 1차 수성 알파시티 기업 전용 저궤도 위성 통신망 서비스 지원 대상 기업 모집 공고",
+  "host": "국토교통부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2027-01-12",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128436",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
   "id": "biz-PBLN_000000000128341",
   "name": "[전남광주] 2026년 4차 뿌리산업 선도기업 육성사업 신규지원 공고",
   "host": "전남광주통합특별시",
@@ -12114,6 +12289,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-12-11"
+ },
+ {
+  "id": "biz-PBLN_000000000128445",
+  "name": "[대전] 2026년 창업도시 프로젝트 딥테크 융합기술사업화 로드맵 프로그램 참여기업 모집 공고",
+  "host": "대전광역시",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2027-01-13",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128445",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  },
  {
   "id": "biz-PBLN_000000000128286",
@@ -12178,6 +12369,87 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128450",
+  "name": "2027년 모두의 창업 프로젝트 멘토기관 모집 공고",
+  "host": "중소벤처기업부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인",
+   "육아"
+  ],
+  "amount": "",
+  "start": "2026-12-17",
+  "end": "2027-01-14",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128450",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128434",
+  "name": "[전북] 장수군 2027년 농가 맞춤형 농기계 지원사업 공고",
+  "host": "전북특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2027-01-15",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128434",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128441",
+  "name": "[경남] 진주시 2027년 농산물 유통분야 지원사업 추진계획 공고",
+  "host": "경상남도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-28",
+  "end": "2027-01-15",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128441",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128442",
+  "name": "[경남] 진주시 2027년 K-농산물 생산농가(농단) 지원사업 추진계획 공고",
+  "host": "경상남도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-28",
+  "end": "2027-01-15",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128442",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128440",
+  "name": "[경북] 2028년 지역디지털기초체력지원사업 지역디지털기업성장지원 신규지원과제 모집 공고",
+  "host": "중소벤처기업부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-16",
+  "end": "2027-01-18",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128440",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  },
  {
   "id": "biz-PBLN_000000000128399",
@@ -12290,6 +12562,22 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-11-19"
+ },
+ {
+  "id": "biz-PBLN_000000000128446",
+  "name": "[강원] 2026년 2차 디자인어워드(해외) 출품지원 참여기업 모집 재공고",
+  "host": "강원특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "2026-12-14",
+  "end": "2027-01-28",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128446",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  },
  {
   "id": "biz-PBLN_000000000128357",
@@ -28003,5 +28291,37 @@
   "source": "기업마당",
   "checkedAt": "2026-12-17",
   "firstSeen": "2026-12-16"
+ },
+ {
+  "id": "biz-PBLN_000000000128443",
+  "name": "2026년 민간-한국교통안전공단 협력 미활용특허 무료나눔 공고",
+  "host": "국토교통부",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "",
+  "end": "",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128443",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
+ },
+ {
+  "id": "biz-PBLN_000000000128451",
+  "name": "[강원] 2026년ㆍ2027년 동계관광 홍보마케팅 지원사업 모집 공고",
+  "host": "강원특별자치도",
+  "target": "중소기업",
+  "tags": [
+   "소상공인"
+  ],
+  "amount": "",
+  "start": "",
+  "end": "",
+  "url": "https://www.bizinfo.go.kr/sii/siia/selectSIIA200Detail.do?pblancId=PBLN_000000000128451",
+  "source": "기업마당",
+  "checkedAt": "2026-12-17",
+  "firstSeen": "2026-12-17"
  }
 ]
