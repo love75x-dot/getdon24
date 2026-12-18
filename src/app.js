@@ -1152,7 +1152,7 @@ function gmPage(){const t=todayK(),Y=+t.slice(0,4)+(+t.slice(5,7)>=11?1:0),hol=G
  <h2>아이를 키우면</h2>
  <article class="must"><div class="mt"><b>육아휴직수당</b></div><p>휴직 1~3개월은 월봉급액 100%(최대 250만 원), 4~6개월은 100%(최대 200만 원), 7개월째부터는 80%(최대 160만 원, 최소 70만 원)예요. 두 번째 휴직하는 부모와 한부모는 따로 정한 기준이 있어요.</p><small class="asof">근거: 공무원수당 등에 관한 규정 제11조의3</small></article>
  <p class="note">세금·연금 기여금을 떼기 전 금액이에요. 직급보조비, 가족수당, 시간외근무수당, 경찰·소방·군인의 위험근무수당·특수업무수당처럼 사람마다 다른 수당은 넣지 않았어요. 정확한 금액은 소속 기관 급여 담당이나 급여명세서에서 확인하세요.</p>
- <h2>더 챙겨 보기</h2>${[['gpay','공무원 봉급표','2026 호봉별 봉급·2027 예상'],['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','세금 떼고 받는 돈'],['find','받을 돈 찾기','지원금·수당·환급금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <h2>더 챙겨 보기</h2>${[['gpay','공무원 봉급표','2026 호봉별 봉급·2027 예상'],['military','군인·사회복무요원 받을 돈','병 월급 · 장병적금 가입 방법'],['c-salary','월급 실수령액 계산기','세금 떼고 받는 돈'],['find','받을 돈 찾기','지원금·수당·환급금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
  <section class="cardx" style="margin-top:14px"><p class="hct">공식 자료</p>${[['https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/','인사혁신처 봉급표','2026년 공무원·군인 봉급표'],['https://www.law.go.kr/법령/공무원수당등에관한규정','공무원수당 등에 관한 규정','국가법령정보센터'],['https://www.geps.or.kr','공무원연금공단','연금 기여금·예상 연금 조회']].map(([u,a,b])=>`<a class="hrow" href="${u}" target="_blank" rel="noopener"><b>${a} ↗</b><small>${b}</small></a>`).join('')}</section>${foot}`}
 // ── 공무원 봉급표 (/gongmu/pay/): 인사혁신처 2026년 봉급표 원문(data/paytable-2026.json). 2027은 정부안 3.9%를 곱한 예상 값 ──
 const GP27=0.039;let gpS={k:'gen',r:8,h:1};
@@ -1186,7 +1186,48 @@ function gpPage(){const T=DATA.paytbl;if(!T)return `<h1 class="h1">공무원 봉
  <p class="note">2026년 봉급에 정부안 인상률 3.9%를 곱해 100원 단위로 반올림한 예상 값이에요. 확정 봉급표는 보통 1월 초에 고시되고, 나오면 바로 바꿔 둘게요.</p>
  <h2>${K.name} 봉급표 전체 <small>단위 원</small></h2>${tbl}
  <p class="note">출처: <a href="${T.srcUrl}" target="_blank" rel="noopener">${T.src} ↗</a> · ${T.asof} 확인</p>
- <h2>같이 보면 좋아요</h2>${[['gongmu','공무원 월급 달력','정근수당·명절휴가비가 나오는 달'],['c-soldier-pay','병사 월급·적금 계산기','병장 150만 원 · 장병적금 매칭'],['c-salary','월급 실수령액 계산기','회사원 기준(국민연금·고용보험)']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
+ <h2>같이 보면 좋아요</h2>${[['gongmu','공무원 월급 달력','정근수당·명절휴가비가 나오는 달'],['military','군인·사회복무요원 받을 돈','병 월급 · 장병적금 가입 방법'],['c-salary','월급 실수령액 계산기','회사원 기준(국민연금·고용보험)']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
+// ── 군인·사회복무요원 받을 돈 (/military/) ──
+// 근거(2026-12-18 확인): 병 봉급 = 2026 군인 봉급표(공무원보수규정 별표13, SOLP), 진급 최저복무기간(군인사법 시행규칙 제32조),
+// 사회복무요원 보수 = 현역병 봉급 상당, 소집 후 1~2월 이병·3~8월 일병·9~14월 상병·15월부터 병장, 교통비·급식비는 실제 근무일 실비(병무청 사회복무요원 보수 안내),
+// 장병내일준비적금 = KB국민은행 상품설명서(국방부 게시, 유효 2026.1.1~2027.11.30): 대상 현역병·상근예비역·의무경찰·사회복무요원·대체복무요원,
+//   남은 복무 1개월 이상, 은행별 월 30만·합산 월 55만, 1~24개월, 2024년부터 납입 원금 100% 매칭(병역법 시행령), 이자 비과세(정책브리핑 2025.2.20)
+const MILSRC=[['병무청: 사회복무요원 보수·교통비·급식비 안내','https://www.mma.go.kr/contents.do?mc=mma0000910'],
+ ['국방부 게시 KB장병내일준비적금 상품설명서 (유효 2026.1.1~2027.11.30)','https://mdc.mnd.go.kr/sites/fmc/files/kb-02.pdf'],
+ ['국방부 게시 Sh장병내일준비적금 상품설명서 (2025.11.25 시행)','https://mdc.mnd.go.kr/sites/fmc/files/sh-02.pdf'],
+ ['정책브리핑: 장병내일준비적금 납입한도 55만 원 (2025-02-20)','https://www.korea.kr/news/policyNewsView.do?newsId=148939714'],
+ ['인사혁신처 2026년 봉급표 (공무원보수규정 별표13 군인 봉급)','https://www.mpm.go.kr/mpm/info/resultPay/bizSalary/2026/'],
+ ['공공데이터포털: 국방부 병사 할인 혜택 정보 (국군복지단)','https://www.data.go.kr/data/15083053/fileData.do']];
+const MILB=[['육군·해병대',18],['해군',20],['공군',21],['사회복무요원',21]];
+function milPage(){const mon=S=>[2,6,6,S-14],tot=S=>SOLP.reduce((s,[,p],i)=>s+p*mon(S)[i],0),man=x=>Math.round(x/1e4).toLocaleString()+'만';
+ const pay=SOLP.map(([k,p],i)=>`<tr><th>${k}</th><td><b>${p.toLocaleString()}</b></td><td>${['처음 2개월','다음 6개월','다음 6개월','전역까지'][i]}</td><td>${['1~2개월','3~8개월','9~14개월','15개월부터'][i]}</td></tr>`).join('');
+ const br=MILB.map(([n,S])=>`<tr><th>${n}</th><td>${S}개월</td><td><b>${man(tot(S))}</b></td><td>${man(55e4*Math.min(S,24)*2)}</td></tr>`).join('');
+ return `<h1 class="h1">군인·사회복무요원 받을 돈</h1><p class="lsub">병사와 사회복무요원이 받는 월급, 전역할 때 목돈이 되는 장병내일준비적금, 가입 방법을 공식 자료로 정리했어요</p>
+ <div class="gm-sum"><div><small>2026년 병장 월급</small><b>150만 원</b></div><div><small>적금 정부 매칭</small><b>넣은 돈의 100%</b></div></div>
+ <h2>2026년 병 월급 <small>원 · 세금 없음</small></h2>
+ <div class="gp-tw"><table class="gp-t gp-s"><thead><tr><th>계급</th><th>월급</th><th>현역병</th><th>사회복무요원</th></tr></thead><tbody>${pay}</tbody></table></div>
+ <p class="note">현역병은 진급 최저복무기간(이병 2·일병 6·상병 6개월)대로 진급한다고 본 거예요. 진급심사에서 누락되면 늦어져요. 사회복무요원은 소집된 달부터 센 개월 수로 정해져요.</p>
+ <h2>전역할 때까지 얼마나 모일까요? <small>2026년 월급 기준</small></h2>
+ <div class="gp-tw"><table class="gp-t gp-s"><thead><tr><th>복무</th><th>기간</th><th>월급 합계</th><th>적금 원금+매칭</th></tr></thead><tbody>${br}</tbody></table></div>
+ <p class="note">적금은 첫 달부터 월 55만 원씩 넣고 만기까지 유지했을 때 넣은 돈과 정부 매칭지원금을 더한 값이에요. 은행 이자는 따로 붙어요. 실제 진급 시기와 가입 시점에 따라 달라져요.</p>
+ ${A('c-soldier-pay','btn ghost allbtn','내 월급·적금 계산하기 ›')}
+ <h2>장병내일준비적금 한눈에</h2>
+ <div class="kv gp-kv"><span>누가</span><b>현역병·상근예비역·사회복무요원·대체복무요원 등</b><span>언제까지 가입</span><b>남은 복무 1개월 이상</b><span>한 달 한도</span><b>은행별 30만 · 합쳐서 55만 원</b><span>기간</span><b>1~24개월</b><span>정부 매칭지원금</span><b>넣은 원금의 100%</b><span>이자 세금</span><b>없음 (비과세)</b></div>
+ <p class="note">은행 기본금리는 상품마다 달라요. 예를 들어 KB국민은행은 2026년 1월 1일 기준 기간에 따라 연 4.0~5.0%예요(세전). 매칭지원금은 만기까지 유지해야 받아요.</p>
+ <h2>가입하는 방법</h2>
+ <ol class="milsteps"><li><b>은행 고르기</b> 국민·신한·우리·IBK기업·NH농협·Sh수협·부산·iM뱅크·광주은행 등에서 팔아요(국방부에 올라온 은행별 상품설명서 기준). 한 은행에 한 계좌만 만들 수 있어요.</li>
+ <li><b>은행 앱이나 창구에서 가입</b> 은행 앱으로 비대면 가입이 되는 곳이 많아요(대상은 은행마다 달라요). 창구에서는 '장병내일준비적금 가입자격 확인서' 원본을 내요.</li>
+ <li><b>두 은행에 나눠 55만 원 채우기</b> 은행 한 곳에 월 30만 원까지라, 55만 원을 넣으려면 두 곳에 나눠요. 납입 금액 변경은 은행마다 조건이 있으니 가입할 때 확인해요.</li></ol>
+ <p class="note">받는돈은 가입을 대신하지 않고 개인정보도 받지 않아요. 가입은 꼭 은행 공식 앱이나 창구에서 하세요.</p>
+ <h2>사회복무요원이라면</h2>
+ <div class="kv gp-kv"><span>보수</span><b>현역병 봉급과 같은 금액</b><span>교통비·급식비</span><b>실제 근무한 날만 실비</b><span>못 받는 날</span><b>복무이탈일, 연가 넘긴 결근일, 30일 넘긴 병가일</b><span>장병내일준비적금</span><b>가입할 수 있어요</b></div>
+ <p class="note">교통비·급식비는 근무 기관마다 금액이 달라서 여기서는 숫자를 적지 않았어요. 정확한 금액은 근무 기관이나 병무청에 확인하세요.</p>
+ <h2>할인·혜택 찾기</h2>
+ <p class="note" style="margin-top:0">국방부 국군복지단이 지역별 병사 할인 혜택(숙박·시설·항공 등)을 공공데이터로 공개해요. 휴대폰 요금이나 나라사랑카드 혜택은 회사마다 달라서 각 회사 공식 안내에서 확인하세요.</p>
+ <a class="btn ghost allbtn" href="https://www.data.go.kr/data/15083053/fileData.do" target="_blank" rel="noopener">국방부 병사 할인 혜택 자료 보기 ↗</a>
+ <h2>2027년에는</h2><p class="note" style="margin-top:0">2027년 병 봉급은 국회 예산이 확정되고 봉급표가 고시되면(보통 1월 초) 이 페이지와 계산기를 바로 고쳐 둘게요.</p>
+ <h2>같이 보면 좋아요</h2>${[['c-soldier-pay','병사 월급·적금 계산기','계급별 월급과 전역할 때 받는 돈'],['gpay','공무원 봉급표','군인(부사관·장교) 호봉별 봉급'],['c-youth-future','청년미래적금 계산기','청년 목돈 모으기 정부 적금']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}
+ <div class="refs"><p class="refs-t">참고한 공식 자료 <small>2026-12-18 확인</small></p><ul>${MILSRC.map(([t,u])=>`<li><a href="${u}" target="_blank" rel="noopener">${t}</a></li>`).join('')}</ul><p class="refs-n">금액과 기준은 바뀔 수 있어요. 가입하기 전에 은행과 공식 기관에서 한 번 더 확인하세요.</p></div>${foot}`}
 // ── 예금·적금 금리 비교 (/rates/): 금융감독원 금융상품한눈에 오픈API를 /api/rates 로 실시간 중계 (약관상 저장 금지라 미리 받아 두지 않음) ──
 const esc=t=>String(t||'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 let rtS={k:'deposit',g:'020000',t:12,a:'1000',m:'50',so:'r2'},rtD={},rtL={};
@@ -1647,11 +1688,11 @@ HOWTO['youth-future']={how:'넣은 돈(최대 월 50만원 × 36개월)에 정�
 const SOLP=[['이병',750000],['일병',900000],['상병',1200000],['병장',1500000]];
 calcs.push({id:'soldier-pay',label:'병사 월급·적금',title:'병사 월급·적금 계산기',group:'money',
  disclaimerExtra:'진급 최저복무기간대로 진급한다고 보고 계산했어요. 진급심사에서 누락되면 그만큼 늦어져요. 적금 이자는 은행마다 달라 넣은 금리로 단리 계산했고, 매칭지원금은 만기까지 유지해야 받아요.',
- fields:[{id:'mil',type:'seg',label:'군 (복무 개월)',options:[{value:'18',label:'육군·해병 18'},{value:'20',label:'해군 20'},{value:'21',label:'공군 21'}]},
-  {id:'m',label:'적금 월 납입액',unit:'원',placeholder:'예: 550000',hint:'두 은행에 나눠 한 사람이 월 최대 55만 원까지 넣어요.'},
+ fields:[{id:'mil',type:'seg',label:'군 (복무 개월)',options:[{value:'18',label:'육군·해병 18'},{value:'20',label:'해군 20'},{value:'21',label:'공군 21'},{value:'s21',label:'사회복무 21'}]},
+  {id:'m',label:'적금 월 납입액',unit:'원',placeholder:'예: 550000',hint:'은행 한 곳에 월 30만 원까지라, 두 은행에 나눠 한 사람이 월 최대 55만 원까지 넣어요.'},
   {id:'n',label:'적금 넣는 개월 수',unit:'개월',def:'',placeholder:'비우면 복무 기간 전체',hint:'입대 후 바로 가입하면 복무 기간과 같아요. 남은 복무가 1개월 이상이어야 가입할 수 있어요.'},
   {id:'rate',label:'적금 금리',unit:'%',placeholder:'예: 5',hint:'은행 상품마다 달라요. 정책브리핑은 연 5% 수준이라고 안내했어요.'}],
- run(v){const S=+v.mil||18,mon=[2,6,6,S-14],M=Math.min(+v.m||0,55e4),n=Math.min(+v.n||S,24),r=(+v.rate||0)/100;
+ run(v){const S=parseInt(String(v.mil).replace(/\D/g,''))||18,mon=[2,6,6,S-14],M=Math.min(+v.m||0,55e4),n=Math.min(+v.n||S,24),r=(+v.rate||0)/100;
   const pay=SOLP.map(([k,p],i)=>[k,p,mon[i]]),tot=pay.reduce((s,[,p,k])=>s+p*k,0);
   const paid=M*n,match=paid,it=Math.floor(savInt(M,r,n,'s')),sav=paid+match+it;
   return{main:M?`전역할 때 적금 ${won(sav)}`:`복무 기간 월급 합계 ${won(tot)}`,sub:[['계급별 월급 (2026년)',null],...pay.map(([k,p,m])=>[`${k} (${m}개월)`,`월 ${won(p)}`]),['복무 기간 월급 합계',won(tot)],
@@ -1849,18 +1890,18 @@ function postMore(s){const all=allPosts(),i=all.findIndex(p=>p.id=='b-'+s);if(i<
 function lotSwitch(k){return `<nav class="lsw" aria-label="복권 종류">${A('lotto',k=='lotto'?'on':'','로또 6/45')}${A('pension',k=='pension'?'on':'','연금복권720+')}</nav>`}
 function lotto(){const seg=`<div class="chips" style="margin-top:12px">${[['win','당첨번호'],['place','지역·명당'],['gen','번호뽑기']].map(([k,l])=>`<button class="${k==lottoF?'on':''}" onclick="lottoF='${k}';render()">${l}</button>`).join('')}</div>`;
  return lotSwitch('lotto')+seg+(lottoF=='place'?place():lottoF=='gen'?gen():lottoWin())}
-function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c=='gongmu'||c=='gpay'||c=='rates'||c=='scam'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
+function tabOf(c){if(PAGES[c])return '';if(c=='find'||c=='check'||c=='month'||c=='2027'||c=='biz'||c=='gongmu'||c=='military'||c=='gpay'||c=='rates'||c=='scam'||c.startsWith('n-')||c=='benefits'||c=='deadlines'||c=='hidden'||c=='record'||c=='links'||c=='life'||c.startsWith('l-'))return 'find';if(c.startsWith('c-'))return 'calc';if(c.startsWith('draw')||c=='all'||c=='lmap')return 'lotto';if(c=='penall'||c=='pension')return 'lotto';if(c.startsWith('g-')||c.startsWith('b-'))return 'guide';return c}
 
 function tabsHtml(){return TABS.map(([k,i,l])=>`<a href="${pathOf(k)}"${k==tabOf(cur)?' class="on" aria-current="page"':''}>${l}</a>`).join('')}
 // 왼쪽 메뉴 (PC는 늘 보이고, 휴대폰은 머리글 ☰ 로 연다)
 const SNAV=[['받을 돈',[['find','받을 돈 찾기'],['check','지원금 진단 (질문 5개)'],['month','이번 달 꼭 챙길 돈'],['2027','2027년 달라지는 돈'],['benefits','마감 임박 혜택'],['deadlines','신고·신청 마감 달력'],['hidden','잠자는 내 돈 찾기'],['life','인생 이벤트별 받을 돈'],['record','받은 돈 기록장'],['scam','사칭 문자 확인'],['links','공식 사이트 바로가기']]],
- ['일하는 곳별',[['biz','소상공인 지원금'],['gongmu','공무원 월급 달력'],['gpay','공무원 봉급표'],['c-soldier-pay','병사 월급·적금']]],
+ ['일하는 곳별',[['biz','소상공인 지원금'],['gongmu','공무원 월급 달력'],['gpay','공무원 봉급표'],['military','군인·사회복무요원'],['c-soldier-pay','병사 월급·적금']]],
  ['이자 받기',[['rates','예금·적금 금리 비교'],['c-deposit','예금 이자 계산'],['c-savings','적금 이자 계산']]],
  ['자주 쓰는 계산기',[['c-salary','연봉 실수령액'],['c-severance','퇴직금'],['c-unemployment','실업급여'],['c-freelance','3.3% 프리랜서'],['c-weekly-rest','주휴수당'],['calc','계산기 전체 보기']]],
  ['로또',[['lotto','이번 회차 당첨번호'],['all','지난 회차 전체'],['lmap','1등 판매점 지도'],['c-lotto-tax','당첨금 세금 계산']]],
  ['연금복권',[['pension','이번 회차 당첨번호'],['penall','지난 회차 전체'],['c-pension-tax','연금복권 세금 계산']]],
  ['정보',[['guide','돈 정보 글 전체']]]];
-const SNICO={scam:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v4M12 15.5h.01"/>',rates:'<path d="M4 20h16M7 16v-4M12 16V8M17 16v-7"/>','c-deposit':FICO.low,'c-savings':'<path d="M5 11c0-3 3-5.5 7-5.5s7 2.5 7 5.5-1.5 4-3 5v3h-3v-1.5h-2V19H8v-3c-1.5-1-3-2-3-5z"/><path d="M16 9.5h.01"/>',find:FICO.jobless,check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',month:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>','2027':'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/>',benefits:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 .5 6-1.5S14 5 12 9z"/>',deadlines:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9 3h6"/>',hidden:'<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H18v3"/><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M15.5 14.5h1.5"/>',life:'<path d="M5 19c4-1 4-6 7-7s3-6 7-7"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/>',record:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6"/>',links:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',biz:FICO.self,gongmu:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14h3M8.5 17h6"/>',gpay:'<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M3.5 14.5h17M9 5v14M14.5 5v14"/>','c-soldier-pay':'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>','c-salary':FICO.worker,'c-severance':'<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/>','c-unemployment':FICO.jobless,'c-freelance':FICO.freelance,'c-weekly-rest':FICO.parttime,calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/>',lotto:'<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/>',all:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',lmap:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>','c-lotto-tax':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',pension:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>',penall:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>','c-pension-tax':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',guide:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/>'};
+const SNICO={military:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8-4.3-4.1 5.9-.9z"/>',scam:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M12 8v4M12 15.5h.01"/>',rates:'<path d="M4 20h16M7 16v-4M12 16V8M17 16v-7"/>','c-deposit':FICO.low,'c-savings':'<path d="M5 11c0-3 3-5.5 7-5.5s7 2.5 7 5.5-1.5 4-3 5v3h-3v-1.5h-2V19H8v-3c-1.5-1-3-2-3-5z"/><path d="M16 9.5h.01"/>',find:FICO.jobless,check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4h6v3H9zM9 13l2 2 4-4"/>',month:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>','2027':'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M12 13v5M9.5 15.5h5"/>',benefits:'<rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M3 9h18M12 9v11M12 9c-2-4-6-4-6-1.5S10 9 12 9c2 0 6 .5 6-1.5S14 5 12 9z"/>',deadlines:'<circle cx="12" cy="13" r="7.5"/><path d="M12 9v4l2.5 1.5M9 3h6"/>',hidden:'<path d="M4 7.5A1.5 1.5 0 0 1 5.5 6H18v3"/><rect x="4" y="9" width="16" height="11" rx="1.5"/><path d="M15.5 14.5h1.5"/>',life:'<path d="M5 19c4-1 4-6 7-7s3-6 7-7"/><circle cx="5" cy="19" r="1.5"/><circle cx="19" cy="5" r="1.5"/>',record:'<path d="M6 4h11a1 1 0 0 1 1 1v15H7a2 2 0 0 1-2-2V5a1 1 0 0 1 1-1z"/><path d="M5 18a2 2 0 0 1 2-2h11M9 8h6"/>',links:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',biz:FICO.self,gongmu:'<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M8.5 14h3M8.5 17h6"/>',gpay:'<rect x="3.5" y="5" width="17" height="14" rx="1.5"/><path d="M3.5 10h17M3.5 14.5h17M9 5v14M14.5 5v14"/>','c-soldier-pay':'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path d="M9 12l2 2 4-4"/>','c-salary':FICO.worker,'c-severance':'<path d="M4 8l8-4 8 4-8 4z"/><path d="M4 8v8l8 4 8-4V8M12 12v8"/>','c-unemployment':FICO.jobless,'c-freelance':FICO.freelance,'c-weekly-rest':FICO.parttime,calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 18.5h8"/>',lotto:'<circle cx="8" cy="9" r="4"/><circle cx="16" cy="9" r="4"/><circle cx="12" cy="16" r="4"/>',all:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',lmap:'<path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/>','c-lotto-tax':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',pension:'<path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/><path d="M14 7v10"/>',penall:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>','c-pension-tax':'<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',guide:'<path d="M4 5.5C6 4.5 9 4.5 12 6c3-1.5 6-1.5 8-.5V19c-2-1-5-1-8 .5-3-1.5-6-1.5-8-.5z"/><path d="M12 6v13.5"/>'};
 const snico=k=>SNICO[k]?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SNICO[k]}</svg>`:'';
 let snavOpen={};try{snavOpen=JSON.parse(localStorage.getItem('gd-snav')||'{}')}catch(e){}
 function snavTg(i,o){snavOpen[i]=o?1:0;try{localStorage.setItem('gd-snav',JSON.stringify(snavOpen))}catch(e){}}
@@ -1882,7 +1923,7 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';if(sn)return `<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`;
  // 홈·계산기·글 화면도 휴대폰에서는 같은 ☰ 메뉴(서랍)를 쓴다. PC 에서는 숨김
  return v+snavHtml(tabOf(cur),1).replace('class="cside snav"','class="cside snav mo"')+'<div class="snbg" onclick="snavClose()"></div>'}
-function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,gpay:gpPage,rates:ratesPage,scam:scamPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
+function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,military:milPage,gpay:gpPage,rates:ratesPage,scam:scamPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 // 꼭 필요한 칸이 비었거나 0이면 이상한 결과(0원, 마이너스) 대신 무엇을 넣을지 알려 준다
 const NEED={salary:[['annual','연봉을 넣어 주세요']],'salary-compare':[['annualA','A사 연봉을 넣어 주세요'],['annualB','B사 연봉을 넣어 주세요']],insurance:[['monthly','월급을 넣어 주세요']],
  'annual-leave':[['hourlyWage','시급을 넣어 주세요'],['unusedDays','남은 연차 일수를 넣어 주세요']],'weekly-rest':[['hourly','시급을 넣어 주세요']],'tax-refund':[['netIncome','작년 총소득을 넣어 주세요']],

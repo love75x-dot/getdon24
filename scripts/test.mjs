@@ -95,6 +95,7 @@ console.log(`판매점 ${files.length}개 회차 검사`);
     ['salary', { annual: '', nonTaxable: '20', dependents: '1', kids: '0' }, { main: '연봉을 넣어 주세요' }],
     ['percent', { mode: 'ratio', a: '50000', b: '20' }, { main: '50,000은 20의 250,000%' }],
     ['soldier-pay', { mil: '21', m: '550000', n: '', rate: '0' }, { main: '전역할 때 적금 23,100,000원' }],
+    ['soldier-pay', { mil: 's21', m: '', n: '', rate: '0' }, { main: '복무 기간 월급 합계 24,600,000원' }],
     ['car-tax', { fuel: 'ev', year: String(new Date().getFullYear()) }, { '1년 합계': '130,000원' }],
   ];
   for (const [id, v, exp] of CASES) {
