@@ -1864,7 +1864,7 @@ const SNICO={scam:'<path d="M12 3l7 3v5c0 5-3 8.5-7 10-4-1.5-7-5-7-10V6z"/><path
 const snico=k=>SNICO[k]?`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SNICO[k]}</svg>`:'';
 let snavOpen={};try{snavOpen=JSON.parse(localStorage.getItem('gd-snav')||'{}')}catch(e){}
 function snavTg(i,o){snavOpen[i]=o?1:0;try{localStorage.setItem('gd-snav',JSON.stringify(snavOpen))}catch(e){}}
-function snavHtml(t){if(t!='find'&&t!='lotto')return '';const on=cur.startsWith('n-')?'find':cur.startsWith('l-')?'life':cur.startsWith('draw')?'lotto':cur;
+function snavHtml(t,force){if(!force&&t!='find'&&t!='lotto')return '';const on=cur.startsWith('n-')?'find':cur.startsWith('l-')?'life':cur.startsWith('draw')?'lotto':cur;
  return `<nav class="cside snav" aria-label="전체 메뉴">${SNAV.map(([h,xs],i)=>{const items=xs.filter(([k])=>!k.startsWith('c-')||ALLC().some(c=>'c-'+c.id==k)),here=items.some(([k])=>k==on),op=snavOpen[i]!=null?(snavOpen[i]||here):here||i==0&&t=='find';
   return `<details class="sng"${op?' open':''} ontoggle="window.snavTg&&snavTg(${i},this.open)"><summary>${h}<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></summary>${items.map(([k,l])=>A(k,k==on?'on':'',snico(k)+`<span>${l}</span>`)).join('')}</details>`}).join('')}</nav>`}
 function snavClose(){try{document.body.classList.remove('navo')}catch(e){}}
@@ -1879,7 +1879,9 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  if(cur.startsWith('b-'))v=v.replace('<article class="art"','<article class="art cardx"');
  if(PAGES[cur])v=v.replace('<div class="art">','<div class="art cardx">');
  if(tabOf(cur)=='lotto')v=v.replace('<div class="ad-slot"',LOTNOTE+'<div class="ad-slot"');
- const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';return sn?`<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`:v}
+ const sn=!cur.startsWith('c-')&&cur!='home'?snavHtml(tabOf(cur)):'';if(sn)return `<div class="cv sv">${sn}<div class="snbg" onclick="snavClose()"></div><div class="cvm">${v}</div></div>`;
+ // 홈·계산기·글 화면도 휴대폰에서는 같은 ☰ 메뉴(서랍)를 쓴다. PC 에서는 숨김
+ return v+snavHtml(tabOf(cur),1).replace('class="cside snav"','class="cside snav mo"')+'<div class="snbg" onclick="snavClose()"></div>'}
 function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,gpay:gpPage,rates:ratesPage,scam:scamPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 // 꼭 필요한 칸이 비었거나 0이면 이상한 결과(0원, 마이너스) 대신 무엇을 넣을지 알려 준다
 const NEED={salary:[['annual','연봉을 넣어 주세요']],'salary-compare':[['annualA','A사 연봉을 넣어 주세요'],['annualB','B사 연봉을 넣어 주세요']],insurance:[['monthly','월급을 넣어 주세요']],
@@ -1888,7 +1890,7 @@ const NEED={salary:[['annual','연봉을 넣어 주세요']],'salary-compare':[[
  'daily-worker-tax':[['dailyWage','일당을 넣어 주세요']],'card-fee':[['amount','결제 금액을 넣어 주세요']],parttime:[['hourly','시급을 넣어 주세요',v=>(v.mode||'hour')=='hour'],['daily','일당을 넣어 주세요',v=>v.mode=='day']],
  percent:[['a','A에 숫자를 넣어 주세요']]};
 calcs.forEach(c=>{const nd=NEED[c.id];if(!nd)return;const run=c.run;c.run=function(v){v=v||{};for(const [k,msg,when] of nd)if((!when||when(v))&&!(+v[k]>0))return{main:msg,sub:[],related:[]};return run.call(this,v)}});
-function render(){document.getElementById('tabs').innerHTML=tabsHtml();
+function render(){snavClose();document.getElementById('tabs').innerHTML=tabsHtml();
  const v=view();if(!(cur.startsWith('b-')&&window.__PRE))document.getElementById('app').innerHTML=v;if(cur.startsWith('c-'))runC(cur.slice(2));if(cur=='rates')rtLoad();if(cur=='find')gvLoad();tick()}
 function nextAt(dow,h,m){const now=new Date,k=new Date(now.getTime()+(now.getTimezoneOffset()+540)*6e4),t=new Date(k);t.setDate(k.getDate()+((dow-k.getDay()+7)%7));t.setHours(h,m,0,0);if(t<k)t.setDate(t.getDate()+7);const s=Math.floor((t-k)/1e3),p=x=>String(x).padStart(2,'0');return `${Math.floor(s/86400)}일 ${p(Math.floor(s%86400/3600))}:${p(Math.floor(s%3600/60))}:${p(s%60)}`}
 function tick(){const lt=nextAt(6,20,35),pt=nextAt(4,19,5),set=(i,v)=>{const e=document.getElementById(i);if(e)e.textContent=v};set('cd',lt);set('cdp',pt)}
