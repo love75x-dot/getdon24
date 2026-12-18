@@ -126,7 +126,9 @@ const MINWAGE={2026:10320,2027:10700};
       { q:'최저임금과 주휴수당은 별개인가요?', a:'네, 주휴수당은 최저임금과 별도로 지급되는 법정 수당이에요. 최저시급으로 계산한 월급에는 주휴수당이 포함되어야 정상적인 급여예요.' }
     ],
     freelance: [
-      { q:'3.3%는 항상 동일한가요?', a:'네, 사업소득 원천징수세율은 소득세 3%와 지방소득세 0.3%를 합친 3.3%로 계약금액 규모와 관계없이 동일하게 적용돼요.' },
+      { q:'2027년부터 3.3%가 2.2%로 바뀌나요?', a:'네. 2027년 1월 1일 이후 받는 돈부터 프리랜서 인적용역 사업소득 원천징수세율이 소득세 3%에서 2%로 내려가, 지방소득세를 더해 2.2%를 떼요(2026년 12월 2일 국회 통과). 일한 날이 아니라 돈을 받는 날이 기준이라 2026년 12월 31일까지 받은 돈은 3.3%예요. 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3%가 그대로예요.' },
+      { q:'2.2%로 바뀌면 세금이 줄어드나요?', a:'1년 동안 낼 세금 자체는 그대로예요. 미리 떼는 돈만 줄어서 매달 받는 돈은 늘지만, 다음 해 5월 종합소득세 신고 때 돌려받는 돈이 줄거나 더 낼 수 있어요.' },
+      { q:'금액이 크면 세율이 달라지나요?', a:'아니요. 계약 금액 크기와 관계없이 같은 세율로 떼요. 다만 소득세가 1,000원 미만이면 떼지 않아요(소액부징수).' },
       { q:'3.3% 뗀 금액을 다시 돌려받을 수 있나요?', a:'다음 해 5월 종합소득세 신고를 통해 실제 세액보다 많이 낸 경우 환급받을 수 있어요.' }
     ],
     'tax-refund': [
@@ -153,19 +155,24 @@ const MINWAGE={2026:10320,2027:10700};
     severance: '근로자퇴직급여 보장법 제8조에 따라 계속근로기간 1년에 대해 30일분의 평균임금을 퇴직금으로 지급해야 합니다. 평균임금 산정 기준은 근로기준법 시행령을 따릅니다.',
     'annual-leave': '근로기준법 제60조(연차 유급휴가)에 따라 발생한 연차 중 미사용분은 통상임금 또는 평균임금을 기준으로 수당으로 정산됩니다.',
     'weekly-rest': '근로기준법 제55조(주휴일)에 따라 1주 소정근로시간이 15시간 이상이고 소정근로일을 개근한 근로자에게 유급 주휴일이 부여됩니다.',
-    freelance: '소득세법 제127조에 따라 사업소득 지급 시 3.3%(소득세 3% + 지방소득세 0.3%)가 원천징수됩니다. 이는 확정 세액이 아니며 다음 해 종합소득세 신고로 정산됩니다.',
+    freelance: '소득세법 제127조·제129조에 따라 인적용역 사업소득을 줄 때 원천징수해요. 2026년 12월 31일까지 지급분은 3.3%(소득세 3% + 지방소득세 0.3%), 2027년 1월 1일 이후 지급분은 2.2%(소득세 2% + 지방소득세 0.2%)예요(2026년 12월 2일 국회 통과 소득세법 개정, 재정경제부 공고 제2026-213호). 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3%를 유지해요. 확정 세액이 아니며 다음 해 종합소득세 신고로 정산돼요.',
     'tax-refund': '소득세법에 따른 종합소득세 신고·납부 의무 및 단순경비율 제도를 기준으로 한 근사 계산입니다. 실제 경비율은 국세청 고시 업종코드를 홈택스에서 확인해야 합니다.',
     'labor-cost': '국민연금법·국민건강보험법·고용보험법·산업재해보상보험법에 따라 사업주는 근로자 부담분 외에 별도의 사업주 부담분 보험료를 납부해야 합니다. 산재보험료율은 한국표준산업분류상 업종별로 상이합니다(근로복지공단 고시).',
     'minwage-check': '최저임금법 제6조에 따라 사용자는 최저임금액 이상의 임금을 지급해야 하며, 위반 시 3년 이하의 징역 또는 2천만원 이하의 벌금에 처해질 수 있습니다. 최저임금 산입범위는 최저임금법 시행규칙에서 정합니다.',
     'daily-worker-tax': '소득세법 제129조 및 제134조에 따라 일용근로소득은 1일 15만원을 공제한 금액에 6% 세율을 적용하고 55% 세액공제 후 원천징수합니다.'
   };
-  // 3.3% 원천징수: 소득세·지방소득세 모두 10원 미만 버림, 소득세 1,000원 미만은 소액부징수
-  const tax33 = g => { const it=Math.floor(g*0.03/10)*10; return it<1000 ? {it:0,lt:0} : {it, lt:Math.floor(it*0.1/10)*10}; };
-  const wht33 = g => { const t=tax33(g); return {g, it:t.it, lt:t.lt, net:g-t.it-t.lt}; };
-  const rev33 = net => { let g=Math.round(net/0.967), t=tax33(g);
-    if(t.it===0) return {g:net, it:0, lt:0, net};
-    for(let k=0;k<3&&g-t.it-t.lt!==net;k++){ g+=net-(g-t.it-t.lt); t=tax33(g); }
-    return {g, it:t.it, lt:t.lt, net}; };
+  // 프리랜서(인적용역 사업소득) 원천징수: 소득세·지방소득세 모두 10원 미만 버림, 소득세 1,000원 미만은 소액부징수
+  // 세율: 2026.12.31까지 지급분 3%(+지방 0.3%) → 2027.1.1 이후 지급분 2%(+0.2%). 소득세법 개정(2026.12.2 국회 통과, 재정경제부 공고 제2026-213호 정부안).
+  //   의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3% 유지. 기준은 일한 날이 아니라 돈을 받는 날(지급일)
+  const FR_Y = new Date(Date.now()+9*3600e3).toISOString().slice(0,10) < '2027-01-01' ? '26' : '27';
+  const frRate = v => (v&&v.yr||FR_Y)=='27' ? 0.02 : 0.03;
+  const tax33 = (g,r=0.03) => { const it=Math.floor(g*r/10)*10; return it<1000 ? {it:0,lt:0} : {it, lt:Math.floor(it*0.1/10)*10}; };
+  const wht33 = (g,r=0.03) => { const t=tax33(g,r); return {g, it:t.it, lt:t.lt, net:g-t.it-t.lt, r}; };
+  const rev33 = (net,r=0.03) => { let g=Math.round(net/(1-r*1.1)), t=tax33(g,r);
+    if(t.it===0) return {g:net, it:0, lt:0, net, r};
+    for(let k=0;k<3&&g-t.it-t.lt!==net;k++){ g+=net-(g-t.it-t.lt); t=tax33(g,r); }
+    return {g, it:t.it, lt:t.lt, net, r}; };
+  const pct = r => (Math.round(r*1000)/10)+'%';
   const calcs = [
     { id:'salary', label:'연봉 실수령액', title:'연봉 실수령액 계산기', group:'employee',
       fields:[{id:'annual',label:'연봉 (세전)',unit:'만원',placeholder:'예: 4000'},{id:'nonTaxable',label:'비과세액 (월)',hint:'식대 등 세금을 떼지 않는 수당이에요. 식대는 월 20만원까지 비과세예요.',unit:'만원',placeholder:'예: 20'},{id:'dependents',label:'부양가족 (본인 포함)',unit:'명',placeholder:'예: 1'},{id:'kids',label:'8~20세 자녀',unit:'명',placeholder:'예: 0',hint:'부양가족 수에 들어간 자녀 중 8세 이상 20세 이하인 자녀예요. 연 소득이 100만원을 넘는 자녀는 빼요.'}],
@@ -267,11 +274,12 @@ const MINWAGE={2026:10320,2027:10700};
         const dailyEq=Math.min(wh/5,8), allowance=dailyEq*hourly;
         return { main: won(allowance)+' / 주', sub:[['환산 1일 근무시간',dailyEq.toFixed(1)+'시간'],['주당 근무시간',wh+'시간']], related: RELATED['weekly-rest'] };
       }},
-    { id:'freelance', label:'3.3% 계산기', title:'3.3% 계산기', group:'freelance', dual:true,
-      fields:[{id:'contract',label:'계약 금액',unit:'원',placeholder:'0'},{id:'net',label:'실제 수령액',unit:'원',placeholder:'0'}],
+    { id:'freelance', label:'3.3%·2.2% 계산기', title:'프리랜서 3.3%·2.2% 계산기', group:'freelance', dual:true,
+      fields:[{id:'yr',type:'seg',label:'돈 받는 날',def:FR_Y,options:[{value:'27',label:'2027년부터 2.2%'},{value:'26',label:'2026년까지 3.3%'},{value:'x',label:'유지 업종 3.3%'}]},
+        {id:'contract',label:'계약 금액',unit:'원',placeholder:'0'},{id:'net',label:'실제 수령액',unit:'원',placeholder:'0'}],
       run(v){
-        const r=wht33(+v.contract||0);
-        return { main: won(r.net)+' 실수령', sub:[['소득세 3%',won(r.it)],['지방소득세 0.3%',won(r.lt)],['계약금액',won(r.g)]], related: RELATED.freelance };
+        const R=frRate(v),r=wht33(+v.contract||0,R);
+        return { main: won(r.net)+' 실수령', sub:[['소득세 '+pct(R),won(r.it)],['지방소득세 '+pct(R/10),won(r.lt)],['계약금액',won(r.g)]], related: RELATED.freelance };
       }},
     { id:'tax-refund', label:'종합소득세 환급 계산기', title:'종합소득세 환급 계산기', group:'freelance',
       disclaimerExtra:'업종별 경비율은 예시값이며 실제 국세청 고시 업종코드·경비율과 다를 수 있어요. 정확한 값은 홈택스에서 확인하세요.',
@@ -671,7 +679,7 @@ function partTime(v){const mode=v.mode||'hour',days=String(v.days||'').split('')
  const juOk=wh>=15,ju=juOk?Math.min(wh,40)/40*8*wage:0;
  const week=base+ot+nt+ju,month=week*365/7/12,sameBrk=per.every(x=>x.brk===per[0].brk)?per[0].brk:null;
  const dedType=v.ded||'none';let ded=0,dedRows=[];
- if(dedType==='33'){const it=Math.floor(month*0.03/10)*10,lt=Math.floor(it*0.1/10)*10;ded=it+lt;dedRows=[['3.3% (소득세 3% + 지방세 0.3%)','− '+won(ded)]]}
+ if(dedType==='33'||dedType==='22'){const r=dedType==='22'?0.02:0.03,it=Math.floor(month*r/10)*10,lt=Math.floor(it*0.1/10)*10;ded=it+lt;dedRows=[[dedType==='22'?'2.2% (소득세 2% + 지방세 0.2%)':'3.3% (소득세 3% + 지방세 0.3%)','− '+won(ded)]]}
  if(dedType==='ins'){const I=insOf(month),pen=I.pension,hea=I.health,ltc=I.ltc,emp=I.employment,itx=ntsTax(month,1,0),ltx=Math.floor(itx*0.1/10)*10;
   ded=pen+hea+ltc+emp+itx+ltx;dedRows=[['4대보험 + 소득세 (근로자 부담)','− '+won(ded)]]}
  return{n,dh,wh,per,custom:v.custom==='1',brk:sameBrk,wage,base,otH,ot,ntH,nt,juOk,ju,week,month,ded,dedRows,net:month-ded,big}}
@@ -687,7 +695,7 @@ calcs.push({id:'parttime',label:'알바 월급 계산기',title:'알바 월급 �
   {id:'bstart',type:'time',label:'휴게 시작',def:'15:30',half:1},{id:'bend',type:'time',label:'휴게 끝',def:'17:00',half:1},
   {id:'custom',type:'perday',label:'요일마다 시간이 달라요',def:'0'},
   {id:'size',type:'select',label:'가게 직원 수',options:[{value:'5up',label:'5명 이상'},{value:'u5',label:'5명 미만'}],hint:'5명 이상 가게만 연장·야간수당(1.5배)이 의무예요.'},
-  {id:'ded',type:'select',label:'떼는 돈',options:[{value:'none',label:'안 뗌 (세전)'},{value:'33',label:'3.3%'},{value:'ins',label:'4대보험'}]}],
+  {id:'ded',type:'select',label:'떼는 돈',options:[{value:'none',label:'안 뗌 (세전)'},{value:'33',label:'3.3% (2026년까지 받는 돈)'},{value:'22',label:'2.2% (2027년부터 받는 돈)'},{value:'ins',label:'4대보험'}]}],
  run(v){if(v.size==='0')v.size='5up';if(v.ded==='0')v.ded='none';
   const r=partTime(v);if(!r)return{main:'출근 요일과 근무시간을 확인해 주세요',sub:[],related:[]};
   const h=x=>(Math.round(x*10)/10)+'시간',min=RATES.minimumWage,rows=[];
@@ -985,7 +993,7 @@ function dqMatch(a){const has=(k,v)=>Array.isArray(a[k])?a[k].includes(v):a[k]==
  eitc:working&&notHigh,'youth-rent':a.age=='y'&&rent&&notHigh,'youth-savings':a.age=='y'&&(working||a.work=='u'),kpass:true,
  'national-scholarship':a.work=='u',durunuri:a.work=='b','yellow-umbrella':W('fb'),'income-tax':a.work=='f',yearend:W('wp'),
  'rent-credit':rent&&W('wp'),'marriage-credit':has('life','mr')&&working,'basic-pension':a.age=='s'&&notHigh,'senior-job':a.age=='s','nps-old-age':a.age=='s',
- 'housing-benefit':low,'single-parent':has('life','sp')&&(kid0||kid2||has('kid','k9'))&&notHigh,'disability-pension':has('life','dis')&&notHigh,'disability-allowance':has('life','dis')&&(low||a.inc=='t'),'farm-direct-pay':has('life','fm'),'energy-voucher':low&&(a.age=='s'||kid0||kid2||preg),'culture-card':low};
+ 'housing-benefit':low,livelihood:low,'medical-aid':low,'education-benefit':low&&(kid2||has('kid','k9')),'single-parent':has('life','sp')&&(kid0||kid2||has('kid','k9'))&&notHigh,'disability-pension':has('life','dis')&&notHigh,'disability-allowance':has('life','dis')&&(low||a.inc=='t'),'farm-direct-pay':has('life','fm'),'energy-voucher':low&&(a.age=='s'||kid0||kid2||preg),'culture-card':low};
  return BEN.filter(b=>R[b.id])}
 // 진단 결과 공유: 고른 답만 주소에 담아요 (이름·개인정보 없음)
 function dqUrl(){const q=DQ.map(([k])=>dqa[k]?k+'='+(Array.isArray(dqa[k])?dqa[k].join('.'):dqa[k]):'').filter(Boolean).join('&');return location.origin+'/check/?'+q}
@@ -1483,11 +1491,11 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  deposit:'목돈을 맡기면 세금 떼고 만기에 얼마를 받는지 계산해요',savings:'매달 넣는 돈으로 세금 뗀 만기 수령액과 실제 이자를 계산해요',
  goal:'목표 금액을 모으려면 매달 얼마씩, 몇 년이 걸리는지 계산해요','goal-50m':'5천만원을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요','goal-100m':'1억을 모으려면 매달 얼마씩 모아야 하는지 기간별로 보여 드려요',
  loan:'대출 금액과 금리, 기간으로 매달 갚을 돈과 총 이자를 계산해요','prepay-fee':'대출을 일찍 갚을 때 내는 수수료를 계산해요',compound:'매달 넣는 돈에 이자가 붙어 몇 년 뒤 얼마가 되는지 계산해요',
- percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','quit-date':'마지막 근무일에 따라 퇴직금·연차가 달라지는지 확인해요. 하루 차이로 연차 15일이 갈리는 날짜를 알려 줘요','parental-pay':'통상임금과 휴직 개월 수로 달마다 받는 육아휴직 급여를 계산해요. 부모 둘 다 쓰는 6+6, 한부모 특례도 반영해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
+ percent:'A의 B%, 변화율, 할인·인상 금액을 바로 계산해요','jeonse-guarantee':'HUG 전세보증보험에 가입할 때 내는 보증료를 계산해요','youth-future':'청년미래적금에 3년 동안 넣으면 정부 기여금과 이자까지 얼마를 받는지 계산해요','quit-date':'마지막 근무일에 따라 퇴직금·연차가 달라지는지 확인해요. 하루 차이로 연차 15일이 갈리는 날짜를 알려 줘요',eitc:'2026년 소득으로 2027년 5월에 신청하는 근로장려금·자녀장려금을 가구별로 계산해요','nps-pension':'가입한 해, 기간, 월소득으로 국민연금(노령연금)을 지금 돈 가치로 얼마 받는지 계산해요. 2026년 소득대체율 43% 반영','parental-pay':'통상임금과 휴직 개월 수로 달마다 받는 육아휴직 급여를 계산해요. 부모 둘 다 쓰는 6+6, 한부모 특례도 반영해요','yearend':'총급여와 카드·연금저축·월세·의료비를 넣으면 2026년분 연말정산에서 돌려받을지 더 낼지 어림해요','soldier-pay':'계급별 병사 월급과 장병내일준비적금 매칭까지 전역할 때 받는 돈을 계산해요',brokerage:'매매·전세·월세 금액으로 받을 수 있는 최대 중개보수를 계산해요','car-tax':'배기량과 등록한 해로 1년 자동차세를 계산해요',pyeong:'㎡와 평을 서로 바꿔 드려요','age':'생년월일로 만 나이와 다음 생일까지 남은 날을 계산해요',
  'lotto-tax':'당첨금을 넣으면 세금 떼고 실제로 받는 돈을 알려 드려요','pension-tax':'연금복권 당첨금을 매달 세금 떼고 얼마 받는지 계산해요',
  'salary-compare':'두 회사 연봉을 넣고 실수령액 차이를 비교해요',insurance:'월급에서 빠지는 4대보험료를 항목별로 보여 드려요',
  severance:'최근 3개월 급여와 근속기간으로 퇴직금을 계산해요','annual-leave':'남은 연차를 돈으로 바꾸면 얼마인지 계산해요',
- 'weekly-rest':'시급과 주당 근무시간으로 주휴수당을 계산해요',freelance:'프리랜서 원천징수 3.3%를 뗀 실제 수령액을 확인해 보세요.',
+ 'weekly-rest':'시급과 주당 근무시간으로 주휴수당을 계산해요',freelance:'프리랜서 원천징수 3.3%(2027년 1월 받는 돈부터 2.2%)를 뗀 실제 수령액을 확인해 보세요.',
 'tax-refund':'작년 소득으로 5월 환급액을 미리 가늠해 봐요',
  'labor-cost':'사업주가 내는 4대보험까지 더한 실제 인건비예요','minwage-check':'월급이나 시급이 최저임금을 지키는지 바로 확인해요',
  'daily-worker-tax':'일당과 근무일수로 일용직 세금과 실제 지급액을 계산해요','card-fee':'카드 결제액에서 수수료와 부가세를 뺀 남는 돈이에요',
@@ -1495,7 +1503,7 @@ const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 �
  unemployment:'하루 금액과 받는 기간을 계산해요',overtime:'연장·야간·휴일에 일한 만큼 더 받는 돈을 계산해요',resign:'퇴직금, 남은 연차수당, 실업급여를 한 번에 더해 봐요',parttime:'시급·일당으로 월급과 주휴수당을 계산해요',compound:'이자에 이자가 붙으면 얼마가 되는지 계산해요','lotto-tax':'당첨금에서 세금을 뗀 실수령액을 계산해요','pension-tax':'연금복권720+ 당첨금에서 세금을 뗀 실수령액이에요'};
 // 천 단위 쉼표: CV 에는 쉼표 없는 숫자만 저장하고 화면에만 쉼표를 붙인다
 const fmtN=x=>{const [i,...d]=String(x).replace(/[^\d.]/g,'').split('.');return i.replace(/^0+(?=[0-9])/,'').replace(/\B(?=(\d{3})+(?!\d))/g,',')+(d.length?'.'+d.join(''):'')};
-function nIn(el,id,fid){const raw=el.value.replace(/[^\d.]/g,''),left=el.value.slice(0,el.selectionStart).replace(/[^\d.]/g,'').length,f=fmtN(raw);el.value=f;
+function nIn(el,id,fid,plain){const raw=el.value.replace(/[^\d.]/g,''),left=el.value.slice(0,el.selectionStart).replace(/[^\d.]/g,'').length,f=plain?raw.replace(/\./g,''):fmtN(raw);el.value=f;
  let n=0,p=0;while(p<f.length&&n<left){if(/[\d.]/.test(f[p]))n++;p++}try{el.setSelectionRange(p,p)}catch(e){}
  CV[id][fid]=raw;runC(id)}
 function dayTg(id,fid,d){let v=String(CV[id][fid]||'');v=v.includes(d)?v.replace(d,''):(v+d).split('').sort().join('');CV[id][fid]=v;render()}
@@ -1510,8 +1518,8 @@ function fieldsHtml(id,fs){let out='';for(let k=0;k<fs.length;k++){const f=fs[k]
 const fieldHtml=(id,f,big)=>fieldHtml0(id,f)!=null?fieldHtml0(id,f):f.type=='seg'?`<div class="seg mseg" role="group" aria-label="${f.label}">${f.options.map(o=>`<button type="button" class="${CV[id][f.id]==o.value?'on':''}" onclick="CV['${id}']['${f.id}']='${o.value}';render()">${o.label}</button>`).join('')}</div>`:`<label class="fl2" for="f-${f.id}">${f.label}</label>`+(f.type=='select'?`<select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;${f.onset?`fOnset('${id}','${f.id}')`:`runC('${id}')`}">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(CV[id][f.id])?'selected':''}>${o.label}</option>`).join('')}</select>`:`<div class="inw"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(CV[id][f.id])}" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="un">${f.unit}</span>`:''}</div>`)+(f.hint?`<p class="note">${f.hint}</p>`:'');
 const rwH=(a,b)=>`<div class="rw"><span>${a}</span><b>${b}</b></div>`;
 function resHtml(id){const c=calcs.find(x=>x.id==id),v=CV[id];
- if(c.dual){const a=wht33(+v.contract||0),b=rev33(+v.net||0),
-  card=(r,l,m)=>rwH('기본세율(3%)',won(r.it))+rwH('지방소득세율(0.3%)',won(r.lt))+'<hr class="cdiv">'+rwH('총 3.3% 금액',won(r.it+r.lt))+`<div class="rbig"><span>${l}</span><b>${won(m)}</b></div>`;
+ if(c.dual){const R=frRate(v),a=wht33(+v.contract||0,R),b=rev33(+v.net||0,R),
+  card=(r,l,m)=>rwH(`소득세(${pct(R)})`,won(r.it))+rwH(`지방소득세(${pct(R/10)})`,won(r.lt))+'<hr class="cdiv">'+rwH(`총 ${pct(R*1.1)} 금액`,won(r.it+r.lt))+`<div class="rbig"><span>${l}</span><b>${won(m)}</b></div>`;
   return{contract:card(a,'실제 수령액',a.net),net:card(b,'계약 금액',b.g)}}
  let r;try{r=c.run(v)}catch(e){return '<p class="note">숫자를 확인해 주세요.</p>'}
  return (r.sub||[]).map(([a,b])=>b===null?`<b class="rh">${a}</b>`:b===''?`<p class="note">${a}</p>`:rwH(a,b)).join('')+(c.disclaimerExtra?`<p class="note">${c.disclaimerExtra}</p>`:'')+`<div class="rbig${/^⚠️/.test(r.main)?' warn':''}"><b>${r.main}</b></div>`}
@@ -1523,13 +1531,13 @@ const GNL={employee:'직장인',freelance:'프리랜서',employer:'사업주',mo
 const GFIRST={employee:'salary',freelance:'freelance',employer:'labor-cost',money:'goal-100m',lotto:'lotto-tax'};
 function gnav(g){return `<nav class="gnav" aria-label="계산기 분야"><span>계산기</span>${Object.keys(GFIRST).map(k=>A('c-'+GFIRST[k],k==g?'on':'',GNL[k])).join('')}</nav>`}
 function moreHtml(id,g,S){const inTabs=new Set(S?S.ids:[]),L=ALLC().filter(c=>c.group==g&&!c.hidden&&c.id!=id&&!inTabs.has(c.id)&&!inTabs.has(TABAL[c.id]||''));return L.length?`<div class="nrel nmore"><span>더 보기</span>${L.map(c=>A('c-'+c.id,'',c.label)).join('<i>·</i>')}</div>`:''}
-const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend','parental-pay']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign','quit-date']]]},
+const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['salary','salary-compare','insurance','yearend','parental-pay']],['시급·알바',['wage','parttime','weekly-rest','overtime','minwage-check']],['퇴사',['severance','annual-leave','unemployment','resign','quit-date']],['나라에서 받는 돈',['eitc','nps-pension']]]},
  {g:'freelance',t:'프리랜서 계산기',ids:['freelance','tax-refund']},
  {g:'employer',t:'사업주 계산기',ids:['labor-cost','split-14h','daily-worker-tax','card-fee','vat']},
  {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여','quit-date':'퇴사 날짜',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여','quit-date':'퇴사 날짜',eitc:'장려금','nps-pension':'국민연금',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -1538,7 +1546,7 @@ function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button
  if(f.type=='select')return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><select id="f-${f.id}" onchange="CV['${id}']['${f.id}']=this.value;${f.onset?`fOnset('${id}','${f.id}')`:`runC('${id}')`}">${f.options.map(o=>`<option value="${o.value}" ${String(o.value)==String(v)?'selected':''}>${o.label}</option>`).join('')}</select></div></div>${H}`;
  if(f.type=='date')return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><input type="date" id="f-${f.id}" value="${v||''}" onchange="CV['${id}']['${f.id}']=this.value;runC('${id}')"></div></div>${H}`;
  const o=fieldHtml0(id,f);if(o!=null)return o;
- return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><input id="f-${f.id}" inputmode="decimal" autocomplete="off" value="${fmtN(v)}" onfocus="this.select()" oninput="nIn(this,'${id}','${f.id}')">${f.unit?`<span class="u">${typeof f.unit=='function'?f.unit(CV[id]):f.unit}</span>`:''}</div></div>${H}`}
+ return `<div class="fr"><label for="f-${f.id}">${f.label}${hint}</label><div class="fi"><input id="f-${f.id}" inputmode="${f.yr?'numeric':'decimal'}" autocomplete="off" value="${f.yr?String(v??'').replace(/\D/g,''):fmtN(v)}" onfocus="this.select()" oninput="nIn(this,'${id}','${f.id}'${f.yr?',1':''})">${f.unit?`<span class="u">${typeof f.unit=='function'?f.unit(CV[id]):f.unit}</span>`:''}</div></div>${H}`}
 function nFieldsHtml(id,fs){let out='';for(let k=0;k<fs.length;k++){const f=fs[k];if(f.half){const g=fs[k+1]&&fs[k+1].half?fs[++k]:null;out+=`<div class="tpair">${nFieldHtml(id,f)}${g?nFieldHtml(id,g):''}</div>`}else out+=nFieldHtml(id,f)}return out}
 // 결과: 맨 위 요약 한 줄 + 작은 표, 안내 문장('')은 아래 회색 각주로
 // ── 계산기 화면 틀: 결과 문장 → 입력 → 세부 결과 → 초기화·공유 → 기준 / 접힌 설명 / 전체 목록. PC 는 왼쪽 목록 ──
@@ -1600,7 +1608,7 @@ const HOWTO={
  'weekly-rest':{how:'일주일에 15시간 이상 일하고 그 주 소정 근무일을 다 나왔으면 하루치 임금을 더 받아요. 주휴수당 = (주 근무시간 ÷ 40) × 8 × 시급이고, 주 40시간 이상이면 8시간분이에요.',
   tips:['주 15시간 미만이면 주휴수당이 없어요.','결근한 주는 주휴수당이 없을 수 있어요(지각·조퇴는 결근이 아니에요).','5인 미만 가게에서도 주휴수당은 받아요.']},
  freelance:{how:'계약 금액에 소득세 3%와 지방소득세 0.3%를 떼면 실제 받는 돈이에요. 반대로 받을 돈에서 계약 금액을 구할 때는 ÷ 0.967로 계산해요. 두 세금 모두 10원 미만을 버려요.',
-  tips:['3.3%는 미리 떼는 세금이에요. 다음 해 5월 종합소득세 신고 때 정산해서 돌려받거나 더 낼 수 있어요.','소득세가 1,000원 미만이면 떼지 않아요(소액부징수).','근로계약이 아닌 사업소득이라 4대보험·퇴직금이 따로 없어요.']},
+  tips:['2027년 1월 1일 이후 받는 돈부터 2.2%예요. 일한 날이 아니라 받는 날이 기준이에요.','3.3%·2.2%는 미리 떼는 세금이에요. 다음 해 5월 종합소득세 신고 때 정산해서 돌려받거나 더 낼 수 있어요.','소득세가 1,000원 미만이면 떼지 않아요(소액부징수).','근로계약이 아닌 사업소득이라 4대보험·퇴직금이 따로 없어요.']},
  'tax-refund':{how:'작년 사업소득에서 업종별 경비율로 비용을 빼고, 기본공제를 뺀 뒤 종합소득세 세율로 세금을 구해요. 이미 떼인 3.3% 중 소득세 3%와 비교해 더 낸 만큼이 환급 예상액이에요.',
   tips:['경비율은 예시값이에요. 홈택스에서 내 업종코드의 단순·기준경비율을 확인하세요.','장부를 쓰거나 다른 소득이 있으면 결과가 크게 달라져요.','신고는 매년 5월 1~31일이에요.']},
  'labor-cost':{how:'직원 월급에 회사가 내는 4대보험(국민연금 4.75%, 건강보험 3.595%, 장기요양, 고용보험 사업주분, 산재보험)을 더해 한 명에게 매달 드는 비용을 계산해요.',
@@ -1672,6 +1680,84 @@ CALC_FAQ['jeonse-guarantee']=[{q:'보증료는 어떻게 계산해요?',a:'보�
 LEGAL_BASIS['jeonse-guarantee']='주택도시보증공사 전세보증금반환보증 상품개요의 보증료율표와 계산식(보증금액 × 보증료율 × 전월세계약기간 ÷ 365), 할인·할증 기준을 따랐어요. 부채비율 = (선순위 채권 + 전세보증금) ÷ (주택가격 × 90%).';
 CALC_SRC['jeonse-guarantee']=()=>'주택도시보증공사(HUG) 전세보증금반환보증 보증료율표 · 2026년 11월 확인';
 // ── 청년미래적금: 금융위원회 2026.6.22 보도자료 (월 최대 50만원, 3년, 정부 기여금 6%·12%, 이자 비과세) ──
+// ── 근로·자녀장려금 (2026년 소득 → 2027년 5월 정기 신청) ──
+// 근거: 조세특례제한법 제100조의3(신청자격: 총소득 단독 2,200만·홑벌이 3,200만·맞벌이 4,400만 미만, 재산 2억4천만 미만)·제100조의5(산정),
+//   시행령 별표11 근로장려금 산정표(개정 2025.2.28)·별표11의2 자녀장려금 산정표(개정 2024.2.29): 재산 1억7천만 이상이면 50%.
+//   산정식(만원): 단독 400 미만 ×165/400 · 400~900 165 · 900~2,200 165−(x−900)×165/1,300
+//                홑벌이 700 미만 ×285/700 · 700~1,400 285 · 1,400~3,200 285−(x−1,400)×285/1,800
+//                맞벌이 800 미만 ×330/800 · 800~1,700 330 · 1,700~4,400 330−(x−1,700)×330/2,700
+//                자녀(1인당) 홑벌이 2,100 미만 100 · 이후 100−(x−2,100)×50/4,900 / 맞벌이 2,500 미만 100 · 이후 100−(x−2,500)×50/4,500 (7,000 미만)
+//   산정표 값(예: 단독 1,700만 → 635,000원, 맞벌이 2,000만 → 2,934,000원)과 맞도록 1,000원 단위 올림.
+//   2027년 소득(2028년 신청)부터는 단독 2,600만·180만, 홑벌이 3,700만·310만, 맞벌이 5,200만·360만으로 오름(2026 세법개정, 2027년 9월 반기 신청분부터) → 여기 반영 안 함
+const EITC={s:{lim:2200,max:165,a:400,b:900},h:{lim:3200,max:285,a:700,b:1400},w:{lim:4400,max:330,a:800,b:1700}};
+const up1k=x=>Math.ceil(Math.round(x)/1000)*1000;
+function eitcAmt(t,x){const E=EITC[t];if(!E||x<=0||x>=E.lim)return 0;const m=x<E.a?E.max*x/E.a:x<=E.b?E.max:E.max-(x-E.b)*E.max/(E.lim-E.b);return up1k(Math.max(m,0)*1e4)}
+function ctcAmt(t,x){if(t=='s'||x<=0||x>=7000)return 0;const s=t=='h'?2100:2500,m=x<s?100:100-(x-s)*50/(7000-s);return up1k(m*1e4)}
+calcs.push({id:'eitc',label:'근로·자녀장려금',title:'근로장려금·자녀장려금 계산기',group:'employee',
+ disclaimerExtra:'2026년에 번 돈으로 2027년 5월에 신청하는 정기분 기준이에요. 국세청 산정표는 구간별로 정해져 있어 몇 천 원 차이 날 수 있고, 실제 지급액은 국세청 심사로 정해져요.',
+ fields:[{id:'hh',type:'seg',label:'가구',options:[{value:'s',label:'혼자 (단독)'},{value:'h',label:'홑벌이'},{value:'w',label:'맞벌이'}]},
+  {id:'inc',label:'부부 합산 총소득',unit:'만원',placeholder:'예: 1500',hint:'2026년 1년 동안 번 돈이에요. 월급은 세전 총급여, 3.3%·2.2% 떼는 사업소득은 업종별 조정률을 곱한 금액이라 홈택스 조회가 가장 정확해요.'},
+  {id:'kids',label:'18세 미만 자녀',unit:'명',placeholder:'예: 0',hint:'자녀장려금은 홑벌이·맞벌이 가구만 받아요. 단독 가구는 근로장려금만 계산돼요.'},
+  {id:'prop',type:'seg',label:'재산 (가구원 합계)',options:[{value:'0',label:'1억 7천 미만'},{value:'1',label:'1억 7천~2억 4천'},{value:'2',label:'2억 4천 이상'}]}],
+ run(v){const t=v.hh||'s',x=+v.inc||0,k=Math.max(0,Math.floor(+v.kids||0)),pr=v.prop||'0',E=EITC[t],L={s:'단독',h:'홑벌이',w:'맞벌이'}[t];
+  if(pr=='2')return{main:'재산이 2억 4천만 원 이상이면 받을 수 없어요',sub:[['가구원 재산 합계가 2억 4천만 원 미만이어야 신청할 수 있어요(2026년 6월 1일 기준).','']],related:[]};
+  const half=pr=='1'?0.5:1,ei=Math.round(eitcAmt(t,x)*half),ci=Math.round(ctcAmt(t,x)*k*half),tot=ei+ci;
+  const rows=[['근로장려금',null],[`${L} 가구 최대`,won(E.max*1e4)],[`총소득 기준 (${L})`,(E.lim).toLocaleString()+'만 원 미만'],['내 근로장려금',x>=E.lim?'기준 넘음 (0원)':won(ei)]];
+  if(t!='s')rows.push(['자녀장려금',null],['자녀 1명당 최대','1,000,000원'],['총소득 기준','7,000만 원 미만'],[`내 자녀장려금 (${k}명)`,k?(x>=7000?'기준 넘음 (0원)':won(ci)):'자녀 없음']);
+  if(half<1)rows.push(['재산이 1억 7천만 원 이상이라 산정액의 50%로 계산했어요.','']);
+  rows.push(['9월에 반기분으로 미리 받았다면 그만큼 빼고 받아요. 5월을 놓쳐 11월 말까지 기한 후 신청하면 95%만 받아요.',''],['2027년 소득(2028년 신청)부터는 기준이 오르고 최대 금액도 늘어요(단독 180만·홑벌이 310만·맞벌이 360만 원).','']);
+  return{main:tot?`장려금 합계 약 ${won(tot)}`:'⚠️ 이 조건으로는 받을 장려금이 없어요',sub:rows,related:[]}}});
+CALC_FAQ['eitc']=[{q:'언제 신청해요?',a:'2026년에 번 돈은 2027년 5월 정기 신청 기간에 홈택스·손택스나 ARS로 신청해요. 대상자에게는 국세청이 안내문을 보내요. 5월을 놓치면 11월 말까지 기한 후 신청이 되지만 95%만 받아요.'},
+ {q:'홑벌이와 맞벌이는 어떻게 나눠요?',a:'배우자의 총급여액 등이 300만 원 이상이면 맞벌이, 300만 원 미만이거나 배우자 없이 18세 미만 자녀나 70세 이상 부모(연소득 100만 원 이하)를 부양하면 홑벌이예요. 아무도 없으면 단독 가구예요.'},
+ {q:'재산은 어떻게 봐요?',a:'2026년 6월 1일 기준 가구원 모두의 집·땅·건물·전세보증금·자동차·예금 등을 더해요(빚은 빼지 않아요). 2억 4천만 원 이상이면 받을 수 없고, 1억 7천만 원 이상이면 절반만 받아요.'},
+ {q:'자녀장려금은 단독 가구도 받나요?',a:'아니요. 18세 미만 자녀가 있는 홑벌이·맞벌이 가구가 총소득 7,000만 원 미만일 때 자녀 1명당 최대 100만 원을 받아요.'},
+ {q:'월급이 많은 직장인도 받나요?',a:'근로장려금은 상용근로자 중 월평균 근로소득이 500만 원 이상인 달이 있으면 받을 수 없어요. 또 총소득이 가구별 기준을 넘으면 받을 수 없어요.'}];
+LEGAL_BASIS['eitc']='「조세특례제한법」 제100조의3(근로장려금 신청자격)·제100조의5(근로장려금 산정)·제100조의28·29(자녀장려금), 같은 법 시행령 별표11 근로장려금 산정표(개정 2025.2.28)·별표11의2 자녀장려금 산정표(개정 2024.2.29), 반기 근로장려금 신청서(시행규칙 별지 제64호의16, 개정 2026.1.2)를 따랐어요.';
+CALC_SRC['eitc']=()=>'조세특례제한법 제100조의3·5·28·29 · 시행령 별표11·11의2 · 2026년 소득(2027년 신청) 기준';
+HOWTO['eitc']={how:'가구 유형(단독·홑벌이·맞벌이)에 따라 총소득이 적을 때는 소득에 비례해 늘고, 중간 구간에서는 최대 금액을 받고, 그 위로는 소득이 늘수록 줄어요. 자녀장려금은 자녀 1명당 최대 100만 원에서 소득에 따라 50만 원까지 줄어요. 재산이 1억 7천만 원 이상이면 절반만 받아요.',
+ tips:['총소득은 세전 금액이에요. 월급 실수령액이 아니라 원천징수영수증의 총급여를 넣어요.','부부 소득을 더한 금액으로 따져요.','국세청 안내문을 못 받아도 조건이 맞으면 직접 신청할 수 있어요.']};
+// ── 국민연금 예상 수령액 (노령연금, 지금 돈 가치) ──
+// 근거(국민연금공단 '연금액 산정' 안내, 2026-12-18 확인): 기본연금액 = Σ[기간별 상수 × (A+B) × Pi/P] × (1+0.05n/12)
+//   상수: 1988~1998 2.4×(A+0.75B) · 1999~2007 1.8 · 2008 1.5에서 매년 0.015씩 감소(2025 1.245) · 2026년 이후 1.29(소득대체율 43%, 2025년 국민연금법 개정)
+//   A = 3,193,511원(2025.12~2026.11 수급권 발생자), B = 가입기간 기준소득월액 평균(재평가). 기준소득월액 상한 659만·하한 41만(2026.7~, 국민연금심의위원회 2026.1.9)
+//   지급률: 가입 10년 50% + 1년마다 5%(1개월 5/12%) → 20년 100%, 20년 넘으면 n 가산. 월 연금은 B(전 기간 재평가 평균)보다 많을 수 없음
+//   받는 나이: 1969년생부터 65세. 일찍 받기 1년마다 6% 감액(5년 70%), 늦게 받기 1년마다 7.2% 가산(5년 136%)
+const NPS_A=3193511;
+const npsK=y=>y<=1998?2.4:y<=2007?1.8:y<=2025?Math.round((1.5-0.015*(y-2008))*1000)/1000:1.29;
+const npsAge=b=>b<=1952?60:b<=1956?61:b<=1960?62:b<=1964?63:b<=1968?64:65;
+calcs.push({id:'nps-pension',label:'국민연금 수령액',title:'국민연금 예상 수령액 계산기',group:'employee',
+ disclaimerExtra:'지금(2026년) 돈 가치로 본 어림값이에요. 군복무·출산 크레딧, 부양가족연금, 앞으로의 소득 변화는 넣지 않았어요. 정확한 금액은 국민연금공단 「내 연금 알아보기」에서 확인하세요.',
+ fields:[{id:'start',yr:1,label:'처음 가입한 해',unit:'년',placeholder:'예: 2015',hint:'직장에 처음 들어가 국민연금을 내기 시작한 해예요.'},
+  {id:'yrs',label:'보험료 내는 기간 (합계)',unit:'년',placeholder:'예: 30',hint:'이미 낸 기간과 앞으로 낼 기간을 더해요. 쉬었던 기간은 빼요. 10년 이상이어야 연금을 받아요.'},
+  {id:'inc',label:'월평균 소득',unit:'만원',placeholder:'예: 300',hint:'세전 월급을 지금 돈 가치로 넣어요. 659만 원(상한)보다 많으면 659만 원, 41만 원보다 적으면 41만 원으로 계산해요.'},
+  {id:'birth',yr:1,label:'태어난 해',unit:'년',placeholder:'예: 1990',hint:'1969년생부터 65세에 받기 시작해요.'},
+  {id:'when',type:'seg',label:'받기 시작',options:[{value:'n',label:'제때'},{value:'e',label:'5년 일찍 (70%)'},{value:'d',label:'5년 늦게 (136%)'}]}],
+ run(v){const st=Math.round(+v.start||0),Y=Math.floor(+v.yrs||0),bi=Math.round(+v.birth||0),w=v.when||'n';
+  if(!st||st<1988||st>2060)return{main:'처음 가입한 해를 넣어 주세요 (1988년부터)',sub:[],related:[]};
+  if(!Y)return{main:'보험료 내는 기간을 넣어 주세요',sub:[],related:[]};
+  if(!(+v.inc>0))return{main:'월평균 소득을 넣어 주세요',sub:[],related:[]};
+  const B=Math.min(Math.max(Math.round(+v.inc*1e4),410000),6590000),A=NPS_A,M=Y*12;
+  if(Y<10)return{main:'⚠️ 10년이 안 되면 연금 대신 반환일시금을 받아요',sub:[['노령연금은 가입기간이 10년 이상이어야 받아요. 60세 전에 임의가입·추후납부로 기간을 채우면 연금을 받을 수 있어요.','']],related:[]};
+  let base=0,parts={};for(let i=0;i<Y;i++){const y=st+i,k=npsK(y),t=y<=1998?A+0.75*B:A+B;base+=k*t*12/M;const g=y<=1998?'1988~1998년 (70%)':y<=2007?'1999~2007년 (60%)':y<=2025?'2008~2025년 (50%→41.5%)':'2026년부터 (43%)';parts[g]=(parts[g]||0)+1}
+  const rate=Y>=20?1+0.05*(M-240)/12:0.5+0.05*(M-120)/12,yearly=base*rate,mon0=Math.min(yearly/12,B),capped=yearly/12>B;
+  const adj=w=='e'?0.7:w=='d'?1.36:1,mon=Math.floor(mon0*adj/10)*10,age=bi?npsAge(bi)+(w=='e'?-5:w=='d'?5:0):0;
+  const rows=[['계산에 쓴 값',null],['A값 (전체 가입자 평균소득)',won(A)],['B값 (내 평균소득)',won(B)],['가입기간',`${Y}년 (${M}개월)`],
+   ...Object.entries(parts).map(([g,n])=>[g,n+'년']),['가입기간 지급률',Y>20?`100% + 20년 넘은 ${Y-20}년 × 5%`:Y==20?'100%':`${Math.round((0.5+0.05*(Y-10))*100)}% (10년 50% + 1년마다 5%)`],
+   ['받는 돈',null],['제때 받으면 한 달',won(Math.floor(mon0/10)*10)]];
+  if(w!='n')rows.push([w=='e'?'5년 일찍 받으면 (30% 감액)':'5년 늦게 받으면 (36% 가산)',won(mon)]);
+  if(age)rows.push(['받기 시작하는 나이',`${age}세 (${bi+age}년)`]);
+  if(capped)rows.push(['월 연금은 내 평균소득(B)보다 많을 수 없어서 B값으로 맞췄어요.','']);
+  rows.push(['2026년부터 낸 기간은 소득대체율 43%, 보험료율은 2026년 9.5%에서 해마다 0.5%p씩 올라 2033년 13%가 돼요.','']);
+  return{main:`한 달 약 ${won(mon)}`,sub:rows,related:[]}}});
+CALC_FAQ['nps-pension']=[{q:'A값, B값이 뭐예요?',a:'A값은 연금 받기 직전 3년 동안 전체 가입자의 평균소득(2025년 12월~2026년 11월 수급 시작자 3,193,511원)이고, B값은 내가 가입한 기간의 평균소득을 지금 가치로 바꾼 금액이에요. A값이 들어가서 소득이 적은 사람은 낸 것보다 더 받는 구조예요.'},
+ {q:'2026년부터 무엇이 바뀌었나요?',a:'2025년 국민연금법 개정으로 2026년 1월 1일 이후 가입기간은 소득대체율 43%(상수 1.29)가 적용되고, 보험료율은 2026년 9.5%에서 해마다 0.5%p씩 올라 2033년 13%가 돼요. 2025년까지 가입한 기간은 그때 상수를 그대로 써요.'},
+ {q:'10년을 못 채우면요?',a:'노령연금은 가입기간이 10년 이상이어야 받아요. 10년이 안 되면 낸 보험료에 이자를 더해 반환일시금으로 받아요.'},
+ {q:'일찍 받거나 늦게 받으면요?',a:'최대 5년 일찍 받을 수 있는데 1년마다 6%씩 줄어 5년이면 70%를 받아요. 최대 5년 늦게 받으면 1년마다 7.2%씩 늘어 5년이면 136%를 받아요.'},
+ {q:'실제 금액과 왜 달라요?',a:'실제 B값은 해마다 소득을 재평가율로 바꿔 평균내고, 군복무·출산 크레딧과 부양가족연금도 더해져요. 이 계산기는 지금 돈 가치로 본 어림값이라 국민연금공단 「내 연금 알아보기」 금액과 차이가 날 수 있어요.'}];
+LEGAL_BASIS['nps-pension']='「국민연금법」 제51조(기본연금액)·제61조·제63조(노령연금)와 2025년 개정(2026.1.1 이후 가입기간 소득대체율 43%, 보험료율 단계 인상), 국민연금공단 연금액 산정 안내(A값 3,193,511원, 지급률, 받는 나이, 일찍·늦게 받기), 2026년 기준소득월액 상·하한(659만·41만 원, 2026.7 적용)을 따랐어요.';
+CALC_SRC['nps-pension']=()=>'국민연금공단 연금액 산정 안내 · A값 3,193,511원 · 2026년 국민연금법 개정 반영';
+HOWTO['nps-pension']={how:'가입한 해마다 정해진 상수(2026년부터 1.29)에 A값과 내 평균소득(B값)을 더한 값을 곱해 평균내고, 가입기간에 따라 지급률(10년 50%, 20년 100%, 그 뒤 1년마다 5% 더)을 곱해 1년 연금을 구한 뒤 12로 나눠요.',
+ tips:['가입기간이 길수록 크게 늘어요. 쉬는 동안 임의가입이나 추후납부로 기간을 채울 수 있어요.','소득이 적어도 A값 덕분에 낸 돈에 비해 많이 받는 편이에요.','정확한 예상액은 국민연금공단 「내 연금 알아보기」에서 확인하세요.']};
 calcs.push({id:'youth-future',label:'청년미래적금',title:'청년미래적금 만기 계산기',group:'money',
  disclaimerExtra:'정부 기여금에 붙는 이자는 지급 방식에 따라 달라 빼고 계산했어요. 실제 금리는 가입한 은행 상품을 확인하세요.',
  fields:[{id:'m',label:'월 납입액',unit:'원',placeholder:'예: 500000',hint:'매달 최대 50만원까지 자유롭게 넣어요.'},{id:'type',type:'seg',label:'유형',options:[{value:'6',label:'일반형 (기여금 6%)'},{value:'12',label:'우대형 (기여금 12%)'}]},
@@ -1868,7 +1954,8 @@ function calcView(id){const L=LCALC.find(x=>x.id==id);
  let body;
  if(c.dual){const R=resHtml(id),LB={contract:'<b class="hl">계약 금액</b> 기준',net:'<b class="hl">실제 수령액</b> 기준'},
   card=k=>`<section class="ccard"><div class="crow"><label class="ct" for="f-${k}">${LB[k]}</label><div class="inw"><input id="f-${k}" inputmode="decimal" autocomplete="off" value="${fmtN(CV[id][k])}" onfocus="this.select()" oninput="nIn(this,'${id}','${k}')"><span class="un">원</span></div></div><div id="dres-${k}">${R[k]}</div></section>`;
-  body=`<div class="nc dual-in"><div class="dual">${['contract','net'].map(card).join('')}</div></div>`}
+  const yf=c.fields.find(f=>f.id=='yr');
+  body=`${yf?`<div class="nc dual-yr"><p class="fl2" style="margin:0 0 8px">${yf.label} 기준 세율</p>${fieldHtml(id,yf)}<p class="note" style="margin:8px 0 0">일한 날이 아니라 <b>돈을 받는 날</b>이 기준이에요. 2027년 1월 1일 이후 받는 돈부터 2.2%예요. 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3% 그대로예요.</p></div>`:''}<div class="nc dual-in"><div class="dual">${['contract','net'].map(card).join('')}</div></div>`}
  else{const r=calcRun(id);body=`<p class="csum" id="csum" aria-live="polite">${r?sumHtml(id,r):''}</p><div class="cpanel"><div class="nf">${nFieldsHtml(id,c.fields.filter(f=>!f.when||f.when==CV[id].mode))}</div><div class="cres" id="cres">${nResHtml(id)}</div></div>`}
  const rel=(CALC_REL[id]||[]).map(k=>ALLC().find(c=>c.id==k)).filter(Boolean);
  const fn=[CALC_SRC[id]&&CALC_SRC[id](),c.disclaimerExtra].filter(Boolean);

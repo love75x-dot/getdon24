@@ -958,3 +958,4 @@ header{transition:transform .22s ease}
 .milsteps{margin:8px 0 4px;padding-left:20px}.milsteps li{margin:0 0 10px;line-height:1.6}.milsteps b{display:block}
 a.fcard{text-decoration:none}
 .fwork svg{width:22px;height:22px}
+.dual-yr .seg{display:flex;flex-wrap:wrap;gap:6px}.dual-yr .seg button{flex:1 1 0;min-width:0;border-radius:10px;white-space:normal;word-break:keep-all;line-height:1.35;padding:9px 6px;font-size:13.5px}
