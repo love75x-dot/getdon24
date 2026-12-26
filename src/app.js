@@ -174,10 +174,12 @@ const MINWAGE={2026:10320,2027:10700};
     return {g, it:t.it, lt:t.lt, net, r}; };
   const pct = r => (Math.round(r*1000)/10)+'%';
   const calcs = [
-    { id:'salary', label:'연봉 실수령액', title:'연봉 실수령액 계산기', group:'employee',
-      fields:[{id:'annual',label:'연봉 (세전)',unit:'만원',placeholder:'예: 4000'},{id:'nonTaxable',label:'비과세액 (월)',hint:'식대 등 세금을 떼지 않는 수당이에요. 식대는 월 20만원까지 비과세예요.',unit:'만원',placeholder:'예: 20'},{id:'dependents',label:'부양가족 (본인 포함)',unit:'명',placeholder:'예: 1'},{id:'kids',label:'8~20세 자녀',unit:'명',placeholder:'예: 0',hint:'부양가족 수에 들어간 자녀 중 8세 이상 20세 이하인 자녀예요. 연 소득이 100만원을 넘는 자녀는 빼요.'}],
+    { id:'salary', label:'연봉·월급 실수령액', title:'연봉·월급 실수령액 계산기', group:'employee',
+      fields:[{id:'mode',type:'seg',label:'내가 아는 금액',options:[{value:'y',label:'연봉으로'},{value:'m',label:'월급으로'}]},
+        {id:'annual',when:'y',label:'연봉 (세전)',unit:'만원',placeholder:'예: 4000'},
+        {id:'monthly',when:'m',label:'월급 (세전)',unit:'만원',placeholder:'예: 300',hint:'세금 떼기 전 한 달 급여예요. 식대 같은 비과세 수당도 포함해서 넣어요.'},{id:'nonTaxable',label:'비과세액 (월)',hint:'식대 등 세금을 떼지 않는 수당이에요. 식대는 월 20만원까지 비과세예요.',unit:'만원',placeholder:'예: 20'},{id:'dependents',label:'부양가족 (본인 포함)',unit:'명',placeholder:'예: 1'},{id:'kids',label:'8~20세 자녀',unit:'명',placeholder:'예: 0',hint:'부양가족 수에 들어간 자녀 중 8세 이상 20세 이하인 자녀예요. 연 소득이 100만원을 넘는 자녀는 빼요.'}],
       run(v){
-        const annual=(+v.annual||0)*10000, monthlyGross=annual/12, nonTax=(+v.nonTaxable||0)*10000;
+        const byM=v.mode=='m', annual=byM?(+v.monthly||0)*10000*12:(+v.annual||0)*10000, monthlyGross=annual/12, nonTax=(+v.nonTaxable||0)*10000;
         const taxableMonthly=Math.max(monthlyGross-nonTax,0);
         const {pension,health,ltc,employment}=insOf(taxableMonthly);
         const incomeTax=ntsTax(taxableMonthly,+v.dependents||1,+v.kids||0), localTax=Math.floor(incomeTax*0.1/10)*10;
@@ -1484,7 +1486,7 @@ function calcList(){const D=calcDir();return `<h1 class="h1">모든 계산기</h
  <nav class="cjump" aria-label="분야로 이동">${D.map(G=>`<a href="#g-${G.g}">${G.t}</a>`).join('')}</nav>
  <div class="mcol mcol3">${D.map(G=>`<section class="cardx hcard cgrp" id="g-${G.g}"><p class="hct">${G.t}</p>${G.subs.flatMap(s=>s[1]).map(k=>{const c=ALLC().find(x=>x.id==k);return A('c-'+k,'hrow',`<b>${c.title}</b>`)}).join('')}</section>`).join('')}</div>${foot}`}
 const ex=f=>f.def=='today'?todayK():f.def!=null?f.def:f.type=='seg'?f.options[0].value:f.type=='select'?'0':((f.placeholder||'').match(/[\d.]+/)||[''])[0];
-const LEAD={salary:'연봉만 넣으면 4대보험과 세금을 뗀 월급이 나와요',
+const LEAD={salary:'연봉이나 세전 월급을 넣으면 4대보험과 세금을 뗀 실제 월급이 나와요',
  wage:'일급·주급·월급·연봉을 넣으면 휴게시간 뺀 실제 시급으로, 시급을 넣으면 월급으로 바꿔 드려요',unemployment:'퇴사 전 급여와 나이, 가입 기간으로 실업급여를 계산해요',resign:'퇴직금, 남은 연차수당, 실업급여를 한 번에 더해 봐요',
  parttime:'요일별 근무시간을 넣으면 주휴수당까지 더한 알바 월급이 나와요',overtime:'연장·야간·휴일에 일한 시간으로 가산수당을 계산해요','minwage-check':'내 시급이 올해 최저임금보다 많은지 확인해요',
  'labor-cost':'직원 한 명을 쓸 때 월급에 더해 드는 보험료까지 계산해요','split-14h':'한 명을 쓸 때와 주 15시간 미만으로 나눠 쓸 때 비용을 비교해요','daily-worker-tax':'일당에서 떼는 세금과 실제로 받는 돈을 계산해요',
@@ -1538,7 +1540,7 @@ const SUITES=[{g:'employee',t:'직장인 계산기',sub:[['월급·연봉',['sal
  {g:'money',t:'재테크 계산기',sub:[['모으기',['goal','deposit','savings','youth-future','soldier-pay','compound']],['대출',['loan','prepay-fee']],['집·차',['jeonse-guarantee','brokerage','car-tax']],['생활 계산',['percent','pyeong','age']]]}];
 SUITES.forEach(S=>{if(S.sub)S.ids=S.sub.flatMap(x=>x[1])});
 const TABAL={'goal-50m':'goal','goal-100m':'goal'};
-const TABL={wage:'시급',salary:'연봉',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여','quit-date':'퇴사 날짜',eitc:'장려금','nps-pension':'국민연금',age:'만 나이',vat:'부가세'};
+const TABL={wage:'시급',salary:'연봉·월급',severance:'퇴직금',unemployment:'실업급여',resign:'퇴사 합계',parttime:'알바 월급','weekly-rest':'주휴수당',overtime:'연장·야간','minwage-check':'최저임금',freelance:'3.3%','tax-refund':'종소세 환급','card-fee':'카드 수수료','labor-cost':'인건비','salary-compare':'연봉 비교',insurance:'4대보험','annual-leave':'연차수당','split-14h':'쪼개기 고용','daily-worker-tax':'일용직 세금',deposit:'예금',savings:'적금',goal:'모으기',loan:'대출','prepay-fee':'중도상환수수료',compound:'복리',percent:'퍼센트',pyeong:'평수',brokerage:'복비','car-tax':'자동차세','jeonse-guarantee':'전세보증보험','youth-future':'청년미래적금','soldier-pay':'병사 월급','yearend':'연말정산 환급','parental-pay':'육아휴직 급여','quit-date':'퇴사 날짜',eitc:'장려금','nps-pension':'국민연금',age:'만 나이',vat:'부가세'};
 const suiteOf=id=>(id=TABAL[id]||id,SUITES.find(g=>g.ids.includes(id)&&g.ids.every(k=>k=='wage'||calcs.some(c=>c.id==k))));
 function hintTg(b){const p=b.closest('.fr').nextElementSibling;if(p&&p.classList.contains('fh'))p.hidden=!p.hidden}
 function nFieldHtml(id,f){const v=CV[id][f.id],hint=f.hint?`<button type="button" class="qi" aria-label="설명 보기" onclick="hintTg(this)">?</button>`:'';
@@ -2014,7 +2016,7 @@ function view(){let v=view0();if(!cur.startsWith('c-')&&cur!='home'&&!cur.starts
  return v+snavHtml(tabOf(cur),1).replace('class="cside snav"','class="cside snav mo"')+'<div class="snbg" onclick="snavClose()"></div>'}
 function view0(){return cur.startsWith('c-')?calcView(cur.slice(2)):cur.startsWith('b-')?bpost(cur.slice(2)):cur.startsWith('l-')?lifePage(cur.slice(2)):cur.startsWith('n-')?benPage(cur.slice(2)):cur=='all'?allDraws():cur=='lmap'?lottoMap():cur=='penall'?penAll():cur.startsWith('draw')?draw(+cur.slice(4)):PAGES[cur]?`<h1 class="h1">${PAGES[cur][0]}</h1><div class="art">${PAGES[cur][1]}</div>`+foot:({home,calc:calcList,lotto,guide,pension,find:findPage,month:monthPage,'2027':y27Page,biz:bizPage,gongmu:gmPage,military:milPage,gpay:gpPage,rates:ratesPage,scam:scamPage,check:checkPage,benefits:benefitsPage,life:lifeIdx,deadlines:deadlinesPage,hidden:hiddenPage,record:recordPage,links:linksPage}[cur]||home)()}
 // 꼭 필요한 칸이 비었거나 0이면 이상한 결과(0원, 마이너스) 대신 무엇을 넣을지 알려 준다
-const NEED={salary:[['annual','연봉을 넣어 주세요']],'salary-compare':[['annualA','A사 연봉을 넣어 주세요'],['annualB','B사 연봉을 넣어 주세요']],insurance:[['monthly','월급을 넣어 주세요']],
+const NEED={salary:[['annual','연봉을 넣어 주세요',v=>v.mode!='m'],['monthly','월급을 넣어 주세요',v=>v.mode=='m']],'salary-compare':[['annualA','A사 연봉을 넣어 주세요'],['annualB','B사 연봉을 넣어 주세요']],insurance:[['monthly','월급을 넣어 주세요']],
  'annual-leave':[['hourlyWage','시급을 넣어 주세요'],['unusedDays','남은 연차 일수를 넣어 주세요']],'weekly-rest':[['hourly','시급을 넣어 주세요']],'tax-refund':[['netIncome','작년 총소득을 넣어 주세요']],
  'labor-cost':[['monthlyWage','직원 월급을 넣어 주세요']],'minwage-check':[['monthlyPay','월급을 넣어 주세요',v=>(v.mode||'month')=='month'],['hourly','시급을 넣어 주세요',v=>v.mode=='hour']],
  'daily-worker-tax':[['dailyWage','일당을 넣어 주세요']],'card-fee':[['amount','결제 금액을 넣어 주세요']],parttime:[['hourly','시급을 넣어 주세요',v=>(v.mode||'hour')=='hour'],['daily','일당을 넣어 주세요',v=>v.mode=='day']],

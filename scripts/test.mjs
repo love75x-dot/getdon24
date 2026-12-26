@@ -93,6 +93,9 @@ console.log(`판매점 ${files.length}개 회차 검사`);
     ['wage', { from: 'm', amt: '3000000', dh: '8', wd: '5' }, { main: '시급 14,354원', '연봉': '36,000,000원' }],
     ['wage', { from: 'h', amt: '10320', dh: '8', wd: '5' }, { main: '월급 2,156,880원' }],
     ['salary', { annual: '', nonTaxable: '20', dependents: '1', kids: '0' }, { main: '연봉을 넣어 주세요' }],
+    // 월급으로 넣기: 세전 월 300만 원 = 연봉 3,600만 원과 같은 결과
+    ['salary', { mode: 'm', monthly: '300', nonTaxable: '20', dependents: '1', kids: '0' }, { '월 세전 급여': '3,000,000원' }],
+    ['salary', { mode: 'm', monthly: '', nonTaxable: '20', dependents: '1', kids: '0' }, { main: '월급을 넣어 주세요' }],
     ['percent', { mode: 'ratio', a: '50000', b: '20' }, { main: '50,000은 20의 250,000%' }],
     ['soldier-pay', { mil: '21', m: '550000', n: '', rate: '0' }, { main: '전역할 때 적금 23,100,000원' }],
     ['soldier-pay', { mil: 's21', m: '', n: '', rate: '0' }, { main: '복무 기간 월급 합계 24,600,000원' }],
