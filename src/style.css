@@ -361,7 +361,15 @@ h2 .more2,h2 a.more2{font-size:13px;font-weight:500;color:var(--mute);text-decor
 .ro.hi output{color:var(--navy);font-weight:700}
 .ro.sec{display:block;min-height:0;color:var(--fg);font-weight:700;font-size:13.5px;padding:16px 0 4px}
 .cres .fn{padding:8px 0 10px}
-.cact{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
+.cact{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;margin-top:16px}
+.cact .btn2{padding:0 6px;font-size:14.5px;white-space:nowrap}
+.cmore{display:flex;flex-wrap:wrap;gap:6px 16px;margin:12px 0 0;font-size:14px}.cmore a{color:var(--navy);font-weight:500}
+.fadj{display:flex;flex-wrap:wrap;gap:6px;padding:8px 0 10px}
+.fadj button{min-height:32px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);color:var(--fg);font:500 13px var(--body);font-variant-numeric:tabular-nums;cursor:pointer}
+.fadj .aj{color:var(--text2)}
+.fadj .qk{display:contents}
+.fadj .qk button.on{border-color:var(--navy);background:var(--soft-acc);color:var(--navy);font-weight:700}
+.fadj button:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
 .btn2{min-height:46px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--fg);font:500 15px var(--body);cursor:pointer}
 .btn2:active{background:var(--panel)}
 .btn2:focus-visible,.cside a:focus-visible,.cdir a:focus-visible{outline:2px solid var(--navy);outline-offset:2px}
@@ -959,3 +967,18 @@ header{transition:transform .22s ease}
 a.fcard{text-decoration:none}
 .fwork svg{width:22px;height:22px}
 .dual-yr .seg{display:flex;flex-wrap:wrap;gap:6px}.dual-yr .seg button{flex:1 1 0;min-width:0;border-radius:10px;white-space:normal;word-break:keep-all;line-height:1.35;padding:9px 6px;font-size:13.5px}
+
+.st-sum{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+.st-sum b{font-size:clamp(15px,4.2vw,20px)}
+.st-opt{display:grid;grid-template-columns:1fr 1fr;gap:8px 10px;margin:14px 0 4px}
+.st-f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--text2)}
+.st-f select{min-height:42px;font-size:14.5px}
+.st-jump{display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none}
+.st-jump::-webkit-scrollbar{display:none}
+.st-jump a{flex:none;padding:6px 12px;border:1px solid var(--line2);border-radius:99px;font-size:13px;color:var(--fg);text-decoration:none;font-variant-numeric:tabular-nums}
+.st-t th .st-sm{display:block;font-size:11px;font-weight:400;color:var(--mute)}
+.st-t tbody th a{color:var(--navy);text-decoration:none;font-weight:600}
+.st-t tr.k td,.st-t tr.k th{background:var(--soft-acc)}
+.st-t tr:target td,.st-t tr:target th{background:var(--soft-acc);outline:1px solid var(--navy)}
+.st-t tr{scroll-margin-top:70px}
+.st-list{padding-left:18px;font-size:14.5px;line-height:1.7}
