@@ -1,6 +1,7 @@
 // IndexNow: 새로 공개된 주소를 네이버·Bing 등 검색엔진에 바로 알린다 (구글은 지원하지 않아 사이트맵으로 간다)
 //   node scripts/indexnow.mjs --since <git커밋>   그 커밋 이후 새로 공개된 글·회차 주소를 알림
 //   node scripts/indexnow.mjs https://getdon24.com/blog/xxx/ ...   주소를 직접 알림
+//   node scripts/indexnow.mjs --sitemap   사이트맵(getdon24.com/sitemap.xml)의 주소를 모두 알림 (GitHub '검색엔진에 전체 알리기' 버튼)
 //   --dry  실제로 보내지 않고 목록만 출력
 // 열쇠는 config.json indexNowKey, 확인 파일은 static/{열쇠}.txt (공개용 값이라 비밀이 아니다)
 import { readFile } from 'node:fs/promises';
@@ -34,6 +35,9 @@ if (si >= 0) {
   if (lb.size && newLotto.length) { for (const r of newLotto) urls.push(`${site}/lotto/${r}/`); urls.push(`${site}/lotto/`, `${site}/lotto/all/`); }
   const pb = rounds(at(ref, 'data/pension.json')), pa = rounds(await now('data/pension.json'));
   if (pb.size && [...pa].some((r) => !pb.has(r))) urls.push(`${site}/pension/`, `${site}/pension/all/`);
+} else if (args.includes('--sitemap')) {
+  const xml = await (await fetch(`${site}/sitemap.xml`)).text();
+  urls = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim()).slice(0, 10000);
 } else urls = args.filter((a) => a.startsWith('http'));
 
 urls = [...new Set(urls)].filter((u) => u.startsWith(site + '/'));

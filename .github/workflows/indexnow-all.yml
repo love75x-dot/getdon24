@@ -1,0 +1,16 @@
+name: 검색엔진에 전체 알리기 (IndexNow)
+
+# 네이버·Bing 에 사이트맵의 모든 주소를 한 번에 알린다. 손으로 버튼을 눌러 실행한다.
+# GitHub 저장소 → Actions → "검색엔진에 전체 알리기" → Run workflow
+on:
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: node scripts/indexnow.mjs --sitemap

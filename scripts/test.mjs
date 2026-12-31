@@ -56,6 +56,7 @@ console.log(`판매점 ${files.length}개 회차 검사`);
     history: { replaceState() {} }, localStorage: { getItem: () => null, setItem() {} }, setInterval() {}, setTimeout() {}, scrollTo() {}, addEventListener() {},
     console, Date, Math, JSON, Object, Array, String, Number, Set, Map, RegExp, encodeURIComponent, decodeURIComponent, Intl };
   ctx.window.window = ctx.window;
+  ctx.window.RATE_YEAR = 2026; // 예시는 2026년 요율로 고정 (아래에서 2027년도 따로 검사)
   vm.createContext(ctx); vm.runInContext(appJs, ctx);
   const run = (id, v) => JSON.parse(vm.runInContext(`JSON.stringify(calcs.find(c=>c.id==${JSON.stringify(id)}).run(${JSON.stringify(v)}))`, ctx));
   const row = (r, label) => (r.sub.find(([a]) => a.startsWith(label)) || [])[1];
@@ -133,6 +134,14 @@ console.log(`판매점 ${files.length}개 회차 검사`);
   const wage = vm.runInContext(`Math.round(RATES.minimumWage*209)`, ctx);
   if (wage !== 2156880) bad(`최저임금 월 환산 ${wage}`);
   console.log(`계산기 예시 ${CASES.length}건 검사`);
+  // 2027년 요율: 국민연금 5%, 건강보험 3.595%, 장기요양 건보료의 13.90%, 고용보험 1.0%, 최저임금 10,700원
+  const ctx7 = { ...ctx, window: { ...ctx.window, RATE_YEAR: 2027 } }; ctx7.window.window = ctx7.window;
+  vm.createContext(ctx7); vm.runInContext(appJs, ctx7);
+  const r7 = JSON.parse(vm.runInContext(`JSON.stringify(calcs.find(c=>c.id=='salary').run({annual:'4000',nonTaxable:'20',dependents:'1',kids:'0'}))`, ctx7));
+  const exp7 = { '국민연금': '156,650원', '건강보험': '112,640원', '장기요양': '15,650원', '고용보험': '31,330원' };
+  for (const [k, want] of Object.entries(exp7)) { const got = (r7.sub.find(([a]) => a.startsWith(k)) || [])[1]; if (got !== want) bad(`2027 salary ${k}: ${got} (예상 ${want})`); }
+  const w7 = vm.runInContext(`Math.round(RATES.minimumWage*209)`, ctx7); if (w7 !== 2236300) bad(`2027 최저임금 월 환산 ${w7}`);
+  console.log('2027년 요율 검사');
 }
 
 if (fail) { console.error(`실패 ${fail}건`); process.exit(1); }

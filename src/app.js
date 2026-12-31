@@ -39,7 +39,14 @@ const won = n => Math.round(n).toLocaleString('ko-KR') + '원';
 const RATES=DEFAULT_RATES,RELATED=DEFAULT_RELATED;
 // 연도별 최저시급 (고용노동부 고시). 해가 바뀌면 그 해 값이 자동으로 쓰인다(한국 날짜 기준).
 const MINWAGE={2026:10320,2027:10700};
-(function(){const y=new Date(Date.now()+9*3600e3).getUTCFullYear(),ys=Object.keys(MINWAGE).map(Number).filter(k=>k<=y);const k=ys.length?Math.max(...ys):Math.min(...Object.keys(MINWAGE).map(Number));RATES.minimumWage=MINWAGE[k];RATES.minimumWageYear=k})();
+// 연도별 4대보험 근로자 부담 요율. 1월 1일(한국 날짜)에 그 해 값으로 바뀐다. 빌드·검사는 window.RATE_YEAR 로 해를 고정할 수 있다.
+// 2027: 국민연금 10%(국민연금법 2025 개정 부칙, 근로자 5%), 건강보험 7.19% 동결(2026.9.8 건정심), 장기요양 건강보험료의 13.90%(2026.12.22 국무회의 시행령),
+//       고용보험 실업급여 2.0%(2026.12.29 국무회의 시행령, 근로자 1.0%). 국민연금 기준소득월액 상·하한(659만·41만)은 2027.6.30까지.
+const INSRATE={2026:{pension:4.75,health:3.595,ltc:13.14,employment:0.9,pTot:9.5,eTot:1.8},2027:{pension:5,health:3.595,ltc:13.90,employment:1.0,pTot:10,eTot:2.0}};
+const RATE_Y=(()=>{const f=typeof window!='undefined'&&window.RATE_YEAR;const y=f||new Date(Date.now()+9*3600e3).getUTCFullYear();const ks=Object.keys(INSRATE).map(Number).filter(k=>k<=y);return ks.length?Math.max(...ks):2026})();
+Object.assign(RATES,INSRATE[RATE_Y],{year:RATE_Y});
+const insTxt=()=>`국민연금 ${+RATES.pension}%, 건강보험 ${RATES.health}%, 장기요양 건강보험료의 ${RATES.ltc.toFixed(2)}%, 고용보험 ${RATES.employment.toFixed(1)}%`;
+(function(){const y=(typeof window!='undefined'&&window.RATE_YEAR)||new Date(Date.now()+9*3600e3).getUTCFullYear(),ys=Object.keys(MINWAGE).map(Number).filter(k=>k<=y);const k=ys.length?Math.max(...ys):Math.min(...Object.keys(MINWAGE).map(Number));RATES.minimumWage=MINWAGE[k];RATES.minimumWageYear=k})();
   function estimateMonthlyIncomeTax(monthlyGross, dependents){
     const g = monthlyGross;
     let rate;
@@ -335,7 +342,7 @@ const MINWAGE={2026:10320,2027:10700};
         return { main: won(totalPerEmployee)+' / 인당 월 총 인건비',
           sub:[
             ['세전 월급여(입력값)',won(wage)],
-            [`국민연금(사업주 부담, ${RATES.pension}%)`,won(pensionEmployer)],
+            [`국민연금(사업주 부담, ${+RATES.pension}%)`,won(pensionEmployer)],
             [`건강보험(사업주 부담, ${RATES.health}%)`,won(health)],
             ['장기요양보험(사업주 부담)',won(ltc)],
             ['고용보험(사업주 부담, 예시)',won(employmentEmployer)],
@@ -534,7 +541,7 @@ const PAGES={about:['소개',`<p>받는돈(getdon24.com)은 세금과 공제를 
 contact:['문의',`<p>잘못된 계산이나 설명, 추가했으면 하는 계산기, 제휴·기타 문의는 메일로 보내 주세요.</p><p><b style="user-select:all">${CFG.email||''}</b></p><p class="note">메일 주소를 길게 눌러 복사할 수 있어요.</p><h3>정정 요청은 이렇게 보내 주세요</h3><ul><li>문제가 있는 페이지 주소</li><li>어느 부분이 어떻게 다른지, 알고 계신 근거(공식 안내 페이지 등)</li></ul><p>확인한 결과 잘못이 맞으면 계산기나 글을 고치고 확인한 날짜를 남겨요. 모든 문의에 답장을 약속하지는 못하지만 내용은 꼼꼼히 읽어요.</p><h3>세금·노무 상담은 하지 않아요</h3><p>개인별 세금 신고, 노무 분쟁은 국세청 국세상담센터(126), 고용노동부 1350 상담센터처럼 공식 상담 창구나 전문가에게 문의해 주세요.</p>`],
 privacy:['개인정보처리방침',`<p>받는돈(getdon24.com, 이하 "사이트")은 회원가입이 없고, 이름·연락처 같은 개인정보를 직접 받지 않아요. 아래는 2026년 11월 26일 현재 사이트에서 실제로 일어나는 일이에요.</p><h3>입력한 숫자</h3><p>계산기에 넣은 연봉, 시급 같은 숫자는 이용자의 브라우저 안에서만 계산돼요. 서버로 보내거나 저장하지 않아요. 최근 쓴 계산기 목록(계산기 이름만)은 이용자 브라우저의 저장공간(localStorage)에만 남고, 브라우저 설정에서 지울 수 있어요. 지원금 진단에서 "결과 공유하기"를 누르면 고른 답만 링크 주소에 담겨요.</p><h3>자동으로 처리되는 정보</h3><p>사이트는 Cloudflare Pages로 제공돼요. 페이지를 불러올 때 Cloudflare 서버가 접속 IP 주소, 브라우저 종류 같은 일반적인 접속 기록을 처리할 수 있어요. 운영자는 이 기록으로 개인을 식별하려 하지 않아요. 화면 글꼴은 jsDelivr(CDN)에서 불러오기 때문에 이때도 접속 정보가 jsDelivr로 전달될 수 있어요.</p><h3>방문 분석</h3><p>어떤 페이지가 많이 읽히는지 보려고 Cloudflare Web Analytics를 써요. 쿠키를 쓰지 않고, 페이지 조회 수·방문 경로처럼 개인을 알아볼 수 없는 합계 통계만 운영자에게 보여 줘요.</p><h3>쿠키</h3><p>사이트는 스스로 쿠키를 만들지 않아요. 현재 광고는 쓰지 않아요.</p><h3>문의 메일</h3><p>문의 주소(${CFG.email||''})로 온 메일은 Cloudflare 이메일 전달 기능을 거쳐 운영자의 메일함으로 전달돼요. 보내 주신 이름, 메일 주소, 내용은 문의에 답하고 정정하는 데에만 쓰고, 처리에 필요한 동안만 보관해요.</p><h3>앞으로 광고·분석 도구를 쓰게 되면</h3><p>Google 애드센스나 다른 분석 도구를 도입하면 이 방침을 먼저 고치고 알려요. Google을 포함한 제3자 광고 사업자는 쿠키로 이용자의 이전 방문 기록을 바탕으로 광고를 보여 줄 수 있어요. 맞춤 광고는 <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google 광고 설정</a>에서 끌 수 있고, Google이 광고 파트너 사이트의 정보를 쓰는 방법은 <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">Google 안내</a>에서 볼 수 있어요. 동의가 필요한 지역의 이용자에게는 동의 절차를 먼저 적용해요.</p><h3>이용자의 권리</h3><p>사이트가 가진 개인정보(문의 메일 등)의 열람·삭제를 원하면 문의 메일로 요청해 주세요.</p><h3>아동</h3><p>사이트는 만 14세 미만 아동을 대상으로 하지 않아요.</p><h3>시행일</h3><p>2026년 10월 24일</p>`],
 terms:['이용약관·면책',`<p>이 약관은 받는돈(getdon24.com, 이하 "사이트") 이용에 적용돼요. 사이트를 이용하면 아래 내용에 동의한 것으로 봐요.</p><h3>서비스</h3><p>사이트는 계산기와 정보글을 무료로 제공해요. 회원가입이나 결제는 없어요.</p><h3>계산 결과는 참고용이에요</h3><p>계산기와 글의 숫자는 공개된 요율·공식으로 계산한 추정치예요. 회사의 급여 규정, 공제 항목, 개인 사정, 법령 개정에 따라 실제 금액은 달라져요. 세금 신고나 계약처럼 중요한 결정은 국세청, 4대보험 공단, 고용노동부의 공식 안내나 전문가의 확인을 거쳐 주세요.</p><h3>책임의 한계</h3><p>운영자는 정확한 정보를 위해 노력하지만 모든 내용이 항상 최신이거나 정확하다고 보증하지 않아요. 사이트 정보를 따라 내린 결정의 결과에 대해서는 법이 허용하는 범위에서 책임지지 않아요.</p><h3>복권 정보</h3><p>사이트는 복권을 팔거나 당첨금을 지급하지 않아요. 당첨 번호와 당첨금은 동행복권 공식 발표가 기준이에요. 복권은 만 19세 이상만 살 수 있고, 도박 문제는 1336(24시간)에서 상담할 수 있어요.</p><h3>저작권</h3><p>사이트의 글과 화면의 저작권은 운영자에게 있어요. 출처를 밝힌 짧은 인용은 괜찮지만, 글 전체를 그대로 옮겨 게시하는 것은 허락 없이 할 수 없어요.</p><h3>외부 링크</h3><p>사이트에는 공식 기관 등 외부 사이트로 가는 링크가 있어요. 외부 사이트의 내용은 운영자가 관리하지 않아요.</p><h3>정정과 약관 변경</h3><p>잘못된 내용은 <a href="/contact/">문의</a>로 알려 주세요. 약관을 바꾸면 이 페이지에 날짜와 함께 반영해요.</p><h3>시행일</h3><p>2026년 10월 24일</p>`],
-method:['계산 기준과 출처',`<p>받는돈 계산기가 쓰는 요율과 공식이에요. 2026년 10월 24일 기준으로 정리했고, 값이 바뀌면 계산기와 이 페이지를 함께 고쳐요.</p><h3>4대보험 근로자 부담 (2026년)</h3><div class="kv"><span>국민연금</span><b>${RATES.pension}% (노사 합계 9.5%)</b><span>건강보험</span><b>${RATES.health}% (노사 합계 7.19%)</b><span>장기요양보험</span><b>건강보험료의 ${RATES.ltc}% (노사 절반씩)</b><span>고용보험</span><b>${RATES.employment}% (실업급여분)</b></div><p class="note" style="margin-top:8px">출처: 국민연금공단, 국민건강보험공단, 고용노동부 안내를 정리한 자료로 확인했어요. 국민연금은 기준소득월액 상한·하한이 있어 월급이 아주 높거나 낮으면 달라져요.</p><h3>연봉 실수령액</h3><p>월급 = 연봉 ÷ 12에서 비과세액(식대 등)을 뺀 금액에 위 요율을 곱해 보험료를 구해요. 소득세는 국세청 홈택스에서 받은 근로소득 간이세액표(2026년 3월 1일 시행판)를 그대로 찾아 써요. 월급 1,000만원이 넘으면 표에 적힌 계산식을 쓰고, 8~20세 자녀 수만큼 정해진 금액(1명 20,830원, 2명 45,830원, 3명부터 1명당 33,330원 추가)을 빼요. 회사가 80%·120% 원천징수를 고른 경우는 달라질 수 있어요.</p><h3>3.3% 계산</h3><p>사업소득 원천징수는 소득세 3%(소득세법 제129조)와 그 10%인 지방소득세 0.3%(지방세법 제103조의13)를 합친 3.3%예요. 계산기는 두 세금 모두 10원 미만을 버리고, 소득세가 1,000원 미만이면 떼지 않는 소액부징수를 반영해요. 다만 지급 유형에 따라 소액부징수 적용이 다를 수 있다는 설명이 있어, 아주 적은 금액은 지급처에 확인해 주세요.</p><h3>일용직 근로소득세</h3><p>하루 급여에서 15만원을 빼고, 남은 금액에 6%를 곱한 뒤 55%를 세액공제하고, 지방소득세 10%를 더해요.</p><h3>종합소득세 환급 예측</h3><p>원천징수로 낸 3.3%와, 업종별 경비율·기본공제·누진세율표로 추정한 세액을 비교해요. 경비율은 예시값이라 홈택스의 본인 업종 경비율과 다를 수 있어요.</p><h3>최저임금과 주휴수당</h3><p>2026년 적용 최저임금은 시간급 10,320원이에요(고용노동부 고시, 2026년 1월 1일~12월 31일 적용). 주 40시간 근무(월 209시간, 주휴 포함)로 환산하면 월 2,156,880원이에요. 주휴수당은 주 소정근로시간이 15시간 이상일 때 하루 평균 근무시간(최대 8시간) 분의 시급을 더해 계산해요. 2027년 적용 금액은 해가 바뀌는 시점에 맞춰 반영할 계획이에요.</p><h3>로또·연금복권 세금</h3><p>복권 당첨금은 200만원 이하이면 세금이 없고, 3억원까지는 소득세 20%+지방소득세 2%=22%, 3억원을 넘는 부분은 33%예요. 연금복권은 매달 받는 금액에서 22%를 떼요.</p><h3>공식 자료 바로가기</h3><ul><li><a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></li><li><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a></li><li><a href="https://www.nps.or.kr" target="_blank" rel="noopener">국민연금공단</a></li><li><a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a></li><li><a href="https://www.moel.go.kr" target="_blank" rel="noopener">고용노동부</a></li><li><a href="https://www.minimumwage.go.kr" target="_blank" rel="noopener">최저임금위원회</a></li><li><a href="https://www.dhlottery.co.kr" target="_blank" rel="noopener">동행복권</a></li></ul><h3>한계</h3><p>이 계산기들은 일반적인 경우를 가정한 추정치예요. 회사별 공제 항목, 개인별 공제·감면, 법 개정은 반영되지 않을 수 있어요. 틀린 부분을 발견하면 <a href="/contact/">문의</a>로 알려 주세요.</p>`]};
+method:['계산 기준과 출처',`<p>받는돈 계산기가 쓰는 요율과 공식이에요. 2026년 10월 24일 기준으로 정리했고, 값이 바뀌면 계산기와 이 페이지를 함께 고쳐요.</p><h3>4대보험 근로자 부담 (${RATES.year}년)</h3><div class="kv"><span>국민연금</span><b>${+RATES.pension}% (노사 합계 ${RATES.pTot}%)</b><span>건강보험</span><b>${RATES.health}% (노사 합계 7.19%)</b><span>장기요양보험</span><b>건강보험료의 ${RATES.ltc.toFixed(2)}% (노사 절반씩)</b><span>고용보험</span><b>${RATES.employment.toFixed(1)}% (실업급여분, 노사 합계 ${RATES.eTot}%)</b></div><p class="note" style="margin-top:8px">출처: 국민연금공단, 국민건강보험공단, 고용노동부 안내를 정리한 자료로 확인했어요. 국민연금은 기준소득월액 상한·하한이 있어 월급이 아주 높거나 낮으면 달라져요.</p><h3>연봉 실수령액</h3><p>월급 = 연봉 ÷ 12에서 비과세액(식대 등)을 뺀 금액에 위 요율을 곱해 보험료를 구해요. 소득세는 국세청 홈택스에서 받은 근로소득 간이세액표(2026년 3월 1일 시행판)를 그대로 찾아 써요. 월급 1,000만원이 넘으면 표에 적힌 계산식을 쓰고, 8~20세 자녀 수만큼 정해진 금액(1명 20,830원, 2명 45,830원, 3명부터 1명당 33,330원 추가)을 빼요. 회사가 80%·120% 원천징수를 고른 경우는 달라질 수 있어요.</p><h3>3.3% 계산</h3><p>사업소득 원천징수는 소득세 3%(소득세법 제129조)와 그 10%인 지방소득세 0.3%(지방세법 제103조의13)를 합친 3.3%예요. 계산기는 두 세금 모두 10원 미만을 버리고, 소득세가 1,000원 미만이면 떼지 않는 소액부징수를 반영해요. 다만 지급 유형에 따라 소액부징수 적용이 다를 수 있다는 설명이 있어, 아주 적은 금액은 지급처에 확인해 주세요.</p><h3>일용직 근로소득세</h3><p>하루 급여에서 15만원을 빼고, 남은 금액에 6%를 곱한 뒤 55%를 세액공제하고, 지방소득세 10%를 더해요.</p><h3>종합소득세 환급 예측</h3><p>원천징수로 낸 3.3%와, 업종별 경비율·기본공제·누진세율표로 추정한 세액을 비교해요. 경비율은 예시값이라 홈택스의 본인 업종 경비율과 다를 수 있어요.</p><h3>최저임금과 주휴수당</h3><p>2026년 적용 최저임금은 시간급 10,320원이에요(고용노동부 고시, 2026년 1월 1일~12월 31일 적용). 주 40시간 근무(월 209시간, 주휴 포함)로 환산하면 월 2,156,880원이에요. 주휴수당은 주 소정근로시간이 15시간 이상일 때 하루 평균 근무시간(최대 8시간) 분의 시급을 더해 계산해요. 2027년 적용 금액은 해가 바뀌는 시점에 맞춰 반영할 계획이에요.</p><h3>로또·연금복권 세금</h3><p>복권 당첨금은 200만원 이하이면 세금이 없고, 3억원까지는 소득세 20%+지방소득세 2%=22%, 3억원을 넘는 부분은 33%예요. 연금복권은 매달 받는 금액에서 22%를 떼요.</p><h3>공식 자료 바로가기</h3><ul><li><a href="https://www.law.go.kr" target="_blank" rel="noopener">국가법령정보센터</a></li><li><a href="https://www.hometax.go.kr" target="_blank" rel="noopener">국세청 홈택스</a></li><li><a href="https://www.nps.or.kr" target="_blank" rel="noopener">국민연금공단</a></li><li><a href="https://www.nhis.or.kr" target="_blank" rel="noopener">국민건강보험공단</a></li><li><a href="https://www.moel.go.kr" target="_blank" rel="noopener">고용노동부</a></li><li><a href="https://www.minimumwage.go.kr" target="_blank" rel="noopener">최저임금위원회</a></li><li><a href="https://www.dhlottery.co.kr" target="_blank" rel="noopener">동행복권</a></li></ul><h3>한계</h3><p>이 계산기들은 일반적인 경우를 가정한 추정치예요. 회사별 공제 항목, 개인별 공제·감면, 법 개정은 반영되지 않을 수 있어요. 틀린 부분을 발견하면 <a href="/contact/">문의</a>로 알려 주세요.</p>`]};
 
 let allN=30,penN=30;
 function allDraws(){return `<div class="crumb">${A('lotto','','로또')} › 전체 회차</div><h1 class="h1">로또 전체 회차 당첨번호</h1><p class="note">1회부터 ${DRAWS.length}회까지</p>${DRAWS.slice(0,allN).map(d=>A('draw'+d.r,'gcard',`<div><b>${d.r}회 <small>${ymd(d.date)}</small></b><div class="balls" style="justify-content:flex-start;margin:6px 0 0;gap:3px">${d.n.map(n=>ball(n,'sm')).join('')}<span class="plus">+</span>${ball(d.b,'sm')}</div></div><span>›</span>`)).join('')}${allN<DRAWS.length?`<button class="btn ghost" style="width:100%;margin-top:10px" onclick="allN+=50;render()">50회 더 보기</button>`:''}${foot}`}
@@ -555,7 +562,7 @@ calcs.push({id:'card-fee',label:'카드 수수료 계산기',title:'카드 수�
    ['나중에 낼 부가세 (결제액의 1/11)','− '+won(vat)],[+v.biz?'카드매출 세액공제 (법인은 없음)':'카드매출 세액공제 (1.3%)','+ '+won(credit)],['세금까지 빼고 실제로 남는 돈',won(keep)],
    ['통장에 들어온 돈 중 부가세는 1월·7월 신고 때 내야 해요. 미리 따로 떼어 두면 편해요.','']],related:RELATED['card-fee']}}});
 // 관련 계산기 (계산기 화면 아래에 링크로 보여 줌)
-const CALC_SRC={salary:()=>'2026년 요율 기준이에요. 국민연금 4.75%, 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%이고, 소득세는 국세청 근로소득 간이세액표(2026.3.1. 시행)를 그대로 써요. 회사 사정에 따라 실제 금액과 조금 다를 수 있어요.','salary-compare':()=>'소득세: 국세청 간이세액표(2026.3.1. 시행)',unemployment:()=>`${UB.year}년 기준 · 고용노동부, 고용보험법`,overtime:()=>'근로기준법 제56조 기준',resign:()=>`실업급여 ${UB.year}년 기준 · 고용노동부`,'minwage-check':()=>`${RATES.minimumWageYear}년 최저시급 기준 · 고용노동부 고시`};
+const CALC_SRC={salary:()=>`${RATES.year}년 요율 기준이에요. ${insTxt()}이고, 소득세는 국세청 근로소득 간이세액표(2026.3.1. 시행)를 그대로 써요. 회사 사정에 따라 실제 금액과 조금 다를 수 있어요.`,'salary-compare':()=>'소득세: 국세청 간이세액표(2026.3.1. 시행)',unemployment:()=>`${UB.year}년 기준 · 고용노동부, 고용보험법`,overtime:()=>'근로기준법 제56조 기준',resign:()=>`실업급여 ${UB.year}년 기준 · 고용노동부`,'minwage-check':()=>`${RATES.minimumWageYear}년 최저시급 기준 · 고용노동부 고시`};
 const CALC_REL={'bonus-tax':['yearend','salary'],'salary-raise':['salary','salary-compare'],'work-hours':['parttime','overtime','weekly-rest'],'maternity-pay':['parental-pay','salary'],salary:['goal-100m','goal-50m','savings'],deposit:['savings','goal','compound'],savings:['deposit','goal-50m','goal-100m'],goal:['goal-50m','goal-100m','savings'],'goal-50m':['goal-100m','savings','salary'],'goal-100m':['goal-50m','savings','salary'],loan:['prepay-fee','goal'],'prepay-fee':['loan'],compound:['goal','deposit'],unemployment:['resign','severance','annual-leave'],overtime:['parttime','weekly-rest','minwage-check'],resign:['unemployment','severance','annual-leave'],severance:['resign','unemployment'],'annual-leave':['resign','overtime'],parttime:['overtime','weekly-rest','minwage-check'],'weekly-rest':['parttime','overtime'],'minwage-check':['parttime','overtime']};
 // ---------- 1단계: 일하다 받는 돈 ----------
 // 실업급여 기준 (출처·기준일 확인한 값만). 해가 바뀌면 새 연도 값을 확인해서 추가한다.
@@ -1094,7 +1101,8 @@ const Y27=[
  {st:'gov',name:'아동수당 월 20만 원으로 개편',what:'정부 예산안은 아동기본수당을 월 20만 원(현금 10만 원 + 지역사랑상품권 10만 원)으로 올리고, 2027년 10세 미만부터 해마다 한 살씩 넓혀 2030년 12세까지 주는 내용이에요. 2027년 7월 이후 출생아부터 적용하는 방안이 검토되고 있어요.',ben:'child-allowance',src:'보건복지부 2027년 예산안',asof:'2026-09-04',url:'https://www.korea.kr/news/policyNewsView.do?newsId=148971270'},
  {st:'gov',name:'아이맞이지원금 첫째 1,000만 원',what:'정부 예산안은 첫만남이용권과 부모급여를 아이맞이지원금으로 합쳐 첫째 1,000만 원, 둘째 1,200만 원, 셋째 이상 1,500만 원을 1년 동안 나눠 주는 내용이에요. 확정 전이라 지금 아이는 기존 부모급여·첫만남이용권을 그대로 신청하세요.',ben:'parent-pay',src:'보건복지부 2027년 예산안',asof:'2026-09-04',url:'https://www.korea.kr/news/policyNewsView.do?newsId=148971270'},
  {st:'ok',name:'월세 세액공제 한도 1,400만 원',what:'무주택 근로자(총급여 8,000만 원 이하)가 공제받는 월세 한도가 연 1,000만 원에서 1,400만 원으로 늘어요. 공제율은 15%, 총급여 5,500만 원 이하는 17%예요. 2026년 12월 2일 국회를 통과했고, 적용 시기는 개정 법률 공포 뒤 국세청 안내로 확인하세요.',ben:'rent-credit',src:'국회예산정책처 「2026년 개정세법 심의 결과 및 주요 내용」',asof:'2026-12-26',url:'https://www.nabo.go.kr/board/file/bulkDown.do?bid=68&idx=9590'},
- {st:'ok',name:'프리랜서 원천징수 3.3% → 2.2%',what:'2027년 1월 1일 이후 받는 인적용역 사업소득부터 소득세 2%와 지방소득세 0.2%만 떼요. 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3% 그대로예요. 1년 세금은 같고 미리 떼는 돈만 줄어요.',c:'freelance',src:'소득세법 개정(2026.12.2 국회 통과), 재정경제부 공고 제2026-213호',asof:'2026-12-18',url:'https://opinion.lawmaking.go.kr/gcom/ogLmPp/87942'}];
+ {st:'ok',name:'프리랜서 원천징수 3.3% → 2.2%',what:'2027년 1월 1일 이후 받는 인적용역 사업소득부터 소득세 2%와 지방소득세 0.2%만 떼요. 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3% 그대로예요. 1년 세금은 같고 미리 떼는 돈만 줄어요.',c:'freelance',src:'소득세법 개정(2026.12.2 국회 통과), 재정경제부 공고 제2026-213호',asof:'2026-12-18',url:'https://opinion.lawmaking.go.kr/gcom/ogLmPp/87942'},
+ {st:'ok',name:'월급에서 떼는 4대보험 월 1만 1천 원↑',what:'2027년 1월부터 국민연금이 10%(근로자 5%), 장기요양이 건강보험료의 13.90%, 고용보험 실업급여분이 2.0%(근로자 1.0%)로 올라요. 건강보험은 7.19% 그대로예요. 월급 300만 원이면 근로자 몫이 291,520원에서 302,840원으로 11,320원 늘어요.',c:'insurance',src:'국민연금법 부칙(2025년 개정), 노인장기요양보험법 시행령(2026.12.22 국무회의), 고용보험료징수법 시행령(2026.12.29 국무회의), 건강보험정책심의위원회(2026.9.8)',asof:'2026-12-31',url:'https://www.korea.kr/briefing/policyBriefingView.do?newsId=156780681'}];
 const Y27S={ok:['확정','on'],mid:['국회 심의 중','soon'],gov:['정부안','soon']};
 function y27Page(){const card=x=>{const [lab,cls]=Y27S[x.st],c=x.c&&ALLC().find(k=>k.id==x.c),b=x.ben&&BEN.find(k=>k.id==x.ben);
  return `<article class="must"><div class="mt"><b>${x.name}</b><span class="mst ${cls}">${lab}</span></div><p>${x.what}</p><div class="bl"><a href="${x.url}" target="_blank" rel="noopener">근거 자료 ↗</a>${b?A('n-'+b.id,'',`${b.name} 안내 ›`):''}${c?A('c-'+c.id,'',`${c.label} ›`):''}</div><small class="asof">근거: ${x.src} (${x.asof})</small></article>`};
@@ -1190,13 +1198,13 @@ function salTablePage(){const T=(typeof window!='undefined'&&window.DATA&&window
  const sel=(k,lab,opts)=>`<label class="st-f"><span>${lab}</span><select onchange="stSet('${k}',${typeof stS[k]=='number'?'+this.value':'this.value'})">${opts.map(([v,l])=>`<option value="${v}"${String(stS[k])==String(v)?' selected':''}>${l}</option>`).join('')}</select></label>`;
  const man=a=>a>=10000?'1억':`${a.toLocaleString()}만`;
  const tr=([a,R])=>`<tr id="s${a}"${a%1000==0?' class="k"':''}><th><a href="/calc/salary/?annual=${a}&nonTaxable=${stS.nt}&dependents=${stS.fam}&kids=${stS.kids}${stS.sev=='inc'?'&sev=inc':''}">${man(a)}</a></th><td><b>${Math.round(R.net).toLocaleString()}</b></td><td>${(R.pension+R.health+R.ltc+R.employment).toLocaleString()}</td><td>${(R.it+R.lt).toLocaleString()}</td></tr>`;
- return `<div class="crumb">${A('calc','','계산기')} › 직장인</div><h1 class="h1">2026 연봉 실수령액표</h1><p class="lsub">연봉 2,000만 원부터 1억 원까지 100만 원 단위로, 세금과 4대보험을 떼고 한 달에 받는 돈을 모았어요</p>
+ return `<div class="crumb">${A('calc','','계산기')} › 직장인</div><h1 class="h1">${RATES.year} 연봉 실수령액표</h1><p class="lsub">연봉 2,000만 원부터 1억 원까지 100만 원 단위로, 세금과 4대보험을 떼고 한 달에 받는 돈을 모았어요</p>
  <div class="gm-sum st-sum">${key.slice(0,3).map(a=>`<div><small>연봉 ${man(a)} 원</small><b>${won(Math.round(pick(a).net))}</b></div>`).join('')}</div>
  <div class="st-opt">${sel('nt','비과세 (월)',[[0,'없음'],[10,'10만 원'],[20,'20만 원 (식대)'],[30,'30만 원']])}${sel('fam','부양가족 (본인 포함)',[[1,'1명'],[2,'2명'],[3,'3명'],[4,'4명']])}${sel('kids','8~20세 자녀',[[0,'0명'],[1,'1명'],[2,'2명']].filter(o=>o[0]<stS.fam||o[0]==0))}${sel('sev','퇴직금',[['sep','연봉과 따로'],['inc','연봉에 포함']])}</div>
  <nav class="st-jump" aria-label="연봉 구간 바로가기">${[2000,3000,4000,5000,6000,7000,8000,9000,10000].map(a=>`<a href="#s${a}">${man(a)}</a>`).join('')}</nav>
  ${T?'':'<p class="note">세액표를 불러오는 중이에요.</p>'}
  <div class="gp-tw st-tw"><table class="gp-t st-t"><thead><tr><th>연봉</th><th>월 실수령</th><th>4대보험</th><th>소득세<small class="st-sm">지방세 포함</small></th></tr></thead><tbody>${rows.map(tr).join('')}</tbody></table></div>
- <p class="note">단위는 원이에요. 연봉을 누르면 계산기에서 자세히 볼 수 있어요. 국민연금 4.75%, 건강보험 3.595%, 장기요양 건강보험료의 13.14%, 고용보험 0.9%와 국세청 근로소득 간이세액표(2026.3.1. 시행)로 계산했어요. 실제 명세서는 회사의 비과세 항목, 상여금 지급 방식에 따라 조금 달라요.</p>
+ <p class="note">단위는 원이에요. 연봉을 누르면 계산기에서 자세히 볼 수 있어요. ${insTxt()}와 국세청 근로소득 간이세액표(2026.3.1. 시행)로 계산했어요. 실제 명세서는 회사의 비과세 항목, 상여금 지급 방식에 따라 조금 달라요.</p>
  <h2>표를 볼 때 알아 둘 점</h2>
  <ul class="st-list"><li><b>퇴직금 포함 연봉</b>이면 연봉을 13으로 나눈 금액이 월급이에요. 위에서 "연봉에 포함"을 고르면 바로 바뀌어요.</li><li><b>국민연금</b>은 월 기준소득 상한(${(RATES.ceiling/1e4).toLocaleString()}만 원)을 넘으면 더 늘지 않아서, 연봉이 높을수록 실수령 비율이 덜 떨어져요.</li><li><b>소득세</b>는 매달 어림해서 떼는 금액이에요. 1년 세금은 연말정산에서 맞춰져요.</li></ul>
  <h2>같이 보면 좋아요</h2>${[['c-salary','연봉·월급 실수령액 계산기','내 연봉을 넣고 항목별로 보기'],['c-salary-raise','연봉 인상률 계산기','올해 몇 % 올랐는지, 실수령은 얼마 늘었는지'],['c-salary-compare','연봉 비교 계산기','두 회사 조건 비교'],['gpay','공무원 봉급표','호봉별 봉급과 실수령']].map(([to,a,b])=>A(to,'hrow',`<b>${a}</b><small>${b}</small>`)).join('')}${foot}`}
@@ -1637,7 +1645,7 @@ const HOWTO={
   tips:['퇴직금이 연봉에 포함된 계약이면 연봉을 13으로 나눈 금액이 실제 월급에 가까워요.','부양가족은 본인을 포함해 기본공제 대상인 가족 수예요. 연 소득 100만원이 넘는 가족은 빼요.','실수령액은 매달 떼는 금액 기준이에요. 연말정산 결과에 따라 2월에 돌려받거나 더 낼 수 있어요.']},
  'salary-compare':{how:'두 연봉을 각각 연봉 실수령액 계산기와 같은 방식(4대보험 + 간이세액표 소득세)으로 계산하고, 월 실수령액 차이를 보여 줘요.',
   tips:['연봉 차이보다 실수령액 차이가 작게 나와요. 늘어난 금액에도 세금과 보험료가 붙기 때문이에요.','비과세 식대가 회사마다 다르면 A·B에 따로 넣어야 정확해요.','성과급·복지포인트처럼 연봉에 안 들어가는 돈은 따로 비교하세요.']},
- insurance:{how:'월 급여에 근로자 부담 요율을 곱해요. 국민연금 4.75%(기준소득월액 상·하한 적용), 건강보험 3.595%, 장기요양은 건강보험료의 13.14%, 고용보험 0.9%예요. 각 보험료는 10원 미만을 버려요.',
+ insurance:{how:`월 급여에 근로자 부담 요율을 곱해요(${RATES.year}년). 국민연금 ${+RATES.pension}%(기준소득월액 상·하한 적용), 건강보험 ${RATES.health}%, 장기요양은 건강보험료의 ${RATES.ltc.toFixed(2)}%, 고용보험 ${RATES.employment.toFixed(1)}%예요. 각 보험료는 10원 미만을 버려요.`,
   tips:['회사도 같은 만큼(고용보험은 더 많이) 따로 내요.','월 급여는 비과세 수당을 뺀 금액을 넣어요.','국민연금은 월 소득이 아주 높거나 낮으면 상한·하한 금액으로 계산돼요.']},
  severance:{how:'퇴직 전 3개월 동안 받은 임금 총액(상여금·연차수당은 1년 치의 3/12 포함)을 그 기간 일수로 나눠 1일 평균임금을 구해요. 퇴직금은 1일 평균임금 × 30일 × (재직일수 ÷ 365)예요.',
   tips:['1년 이상 일하고 4주 평균 주 15시간 이상 일했어야 받아요.','퇴직일은 마지막 근무일의 다음 날이에요.','퇴직금에도 퇴직소득세가 붙어요. 이 계산기는 세전 금액이에요.']},
@@ -1649,7 +1657,7 @@ const HOWTO={
   tips:['2027년 1월 1일 이후 받는 돈부터 2.2%예요. 일한 날이 아니라 받는 날이 기준이에요.','3.3%·2.2%는 미리 떼는 세금이에요. 다음 해 5월 종합소득세 신고 때 정산해서 돌려받거나 더 낼 수 있어요.','소득세가 1,000원 미만이면 떼지 않아요(소액부징수).','근로계약이 아닌 사업소득이라 4대보험·퇴직금이 따로 없어요.']},
  'tax-refund':{how:'작년 사업소득에서 업종별 경비율로 비용을 빼고, 기본공제를 뺀 뒤 종합소득세 세율로 세금을 구해요. 이미 떼인 3.3% 중 소득세 3%와 비교해 더 낸 만큼이 환급 예상액이에요.',
   tips:['경비율은 예시값이에요. 홈택스에서 내 업종코드의 단순·기준경비율을 확인하세요.','장부를 쓰거나 다른 소득이 있으면 결과가 크게 달라져요.','신고는 매년 5월 1~31일이에요.']},
- 'labor-cost':{how:'직원 월급에 회사가 내는 4대보험(국민연금 4.75%, 건강보험 3.595%, 장기요양, 고용보험 사업주분, 산재보험)을 더해 한 명에게 매달 드는 비용을 계산해요.',
+ 'labor-cost':{how:`직원 월급에 회사가 내는 4대보험(국민연금 ${+RATES.pension}%, 건강보험 ${RATES.health}%, 장기요양, 고용보험 사업주분, 산재보험)을 더해 한 명에게 매달 드는 비용을 계산해요.`,
   tips:['산재보험료율은 업종마다 크게 달라요. 근로복지공단에서 확인하세요.','퇴직금 적립분(월급의 약 1/12)은 따로 생각해야 해요.','두루누리 지원 대상이면 보험료 일부를 지원받을 수 있어요.']},
  'minwage-check':{how:'월 급여를 유급 근로시간(주휴시간 포함)으로 나눠 시간당 임금을 구하고, 올해 최저시급과 비교해요. 주 40시간이면 월 209시간으로 나눠요.',
   tips:['식대·교통비 등 복리후생 수당 일부는 최저임금 계산에서 빠질 수 있어요.','수습 3개월은 최저임금의 90%까지 줄 수 있지만, 1년 미만 계약이거나 단순노무직이면 안 돼요.','최저임금은 매년 1월 1일에 바뀌어요.']},
@@ -1770,7 +1778,7 @@ calcs.push({id:'bonus-tax',label:'성과급 세금',title:'성과급·상여금 
   const it=Math.max(0,ntsTax(m+b/n,fam,kids)*n-ntsTax(m,fam,kids)*n),lt=Math.floor(it*0.1/10)*10,em=Math.floor(b*RATES.employment/100/10)*10,net=b-it-lt-em;
   const yr=x=>{const r=yeCalc({g:String(x/1e4),fam:String(fam),ch:String(kids),ch9:String(kids)});return r?r.use.dec:0},G=m*12,dy=Math.max(0,yr(G+b)-yr(G)),dyl=Math.floor(dy*0.1/10)*10;
   const hl=Math.floor(b*RATES.health/100),ltc=Math.floor(hl*RATES.ltc/100),pc=x=>(Math.round(x/b*1000)/10).toFixed(1)+'%';
-  const rows=[['받는 달에 떼는 돈',null],['지급대상기간',`${n}개월로 나눠 계산`],['소득세',won(it)],['지방소득세',won(lt)],['고용보험 (0.9%)',won(em)],['떼는 돈 합계',`${won(it+lt+em)} (${pc(it+lt+em)})`],['통장에 들어오는 돈',won(net)],
+  const rows=[['받는 달에 떼는 돈',null],['지급대상기간',`${n}개월로 나눠 계산`],['소득세',won(it)],['지방소득세',won(lt)],[`고용보험 (${RATES.employment.toFixed(1)}%)`,won(em)],['떼는 돈 합계',`${won(it+lt+em)} (${pc(it+lt+em)})`],['통장에 들어오는 돈',won(net)],
    ['1년 전체로 보면 (연말정산)',null],['늘어나는 1년 세금',won(dy+dyl)],
    [Math.abs(dy+dyl-it-lt)<10000?'받을 때 뗀 세금이 1년 세금과 거의 같아서, 연말정산 때 큰 차이가 없어요.':dy+dyl<it+lt?`받을 때 ${won(it+lt-dy-dyl)} 더 뗀 셈이라, 연말정산 때 그만큼 돌려받을 수 있어요.`:`받을 때 덜 뗀 셈이라, 연말정산 때 ${won(dy+dyl-it-lt)} 정도 더 낼 수 있어요.`,''],
    ['나중에 더 내는 보험료',null],['건강보험 (내년 4월 정산)',`약 ${won(hl+ltc)}`],
@@ -1781,15 +1789,15 @@ calcs.push({id:'bonus-tax',label:'성과급 세금',title:'성과급·상여금 
 CALC_FAQ['bonus-tax']=[{q:'성과급 세금은 왜 이렇게 많이 떼요?',a:'상여는 그달 월급에 그냥 더하지 않고, 지급대상기간 개월 수로 나눠 월급에 얹은 뒤 간이세액표 세액에 개월 수를 곱해 떼요(소득세법 제136조). 1월이나 2월에 받으면 나눌 개월 수가 적어 세금이 많이 나와요.'},
  {q:'많이 뗀 세금은 돌려받나요?',a:'네. 1년 세금은 연말정산(소득세법 제137조)에서 1년 소득으로 다시 계산해요. 받을 때 더 뗐으면 연말정산 때 돌려받고, 덜 뗐으면 더 내요.'},
  {q:'명절 상여도 성과급과 같이 계산해요?',a:'네. 기간이 정해지지 않은 상여는 그해 1월부터 받는 달까지를 지급대상기간으로 봐요. 그해 두 번째 상여부터는 앞 상여를 받은 다음 달부터 계산해요.'},
- {q:'4대보험도 떼요?',a:'고용보험(0.9%)은 받는 달에 떼요. 건강보험은 다음 해 4월 정산 때 1년 보수에 맞춰 더 내고, 국민연금은 다음 해 7월부터 기준소득월액에 반영돼요.'},
+ {q:'4대보험도 떼요?',a:'고용보험(실업급여분, 2027년부터 1.0%)은 받는 달에 떼요. 건강보험은 다음 해 4월 정산 때 1년 보수에 맞춰 더 내고, 국민연금은 다음 해 7월부터 기준소득월액에 반영돼요.'},
  {q:'주식이나 우리사주로 받는 성과급도 같아요?',a:'이 계산기는 현금 상여 기준이에요. 주식매수선택권·우리사주·잉여금 처분 상여는 계산 방법이 달라서 회사나 세무 전문가에게 확인하세요.'}];
-LEGAL_BASIS['bonus-tax']='소득세법 제136조 제1항(상여 등에 대한 징수: 지급대상기간 월평균으로 간이세액표 적용 × 개월 수 − 이미 원천징수한 세액, 기간이 없으면 1월부터 지급월까지), 같은 법 시행령 제195조(지급대상기간 계산), 제137조(연말정산), 고용보험법 시행령의 근로자 고용보험료율 0.9%를 따랐어요.';
+LEGAL_BASIS['bonus-tax']='소득세법 제136조 제1항(상여 등에 대한 징수: 지급대상기간 월평균으로 간이세액표 적용 × 개월 수 − 이미 원천징수한 세액, 기간이 없으면 1월부터 지급월까지), 같은 법 시행령 제195조(지급대상기간 계산), 제137조(연말정산), 고용보험료징수법 시행령의 근로자 실업급여 보험료율(2026년 0.9%, 2027년 1.0%)을 따랐어요.';
 CALC_SRC['bonus-tax']=()=>'소득세법 제136조·시행령 제195조 · 국세청 근로소득 간이세액표(2026.3.1. 시행)';
 HOWTO['bonus-tax']={how:'성과급을 지급대상기간 개월 수로 나눠 평소 월급에 더하고, 그 금액의 간이세액표 세액에 개월 수를 곱한 뒤 그 기간 월급에서 이미 뗀 세액을 빼요. 이 차이가 성과급에서 떼는 소득세예요. 1년 세금은 연말정산에서 1년 총급여로 다시 맞춰요.',
  tips:['같은 금액이라도 12월보다 1·2월에 받으면 받는 달에 더 많이 떼요. 1년 세금은 같아요.','연말정산 때 돌려받을 돈이 늘 수 있으니 미리 공제 항목을 챙겨요.','다음 해 4월 건강보험료가 오르는 건 정산 때문이에요.']};
 // ── 연봉 인상률: 전·후 연봉으로 인상률, 또는 인상률로 새 연봉. 실수령은 salNet 으로 ──
 calcs.push({id:'salary-raise',label:'연봉 인상률',title:'연봉 인상률 계산기',group:'employee',more:[['c-salary','연봉 실수령액 계산기'],['salary-table','연봉별 실수령액표']],
- disclaimerExtra:'실수령액은 비과세 식대와 부양가족 수를 같게 두고, 2026년 4대보험 요율과 국세청 간이세액표로 계산했어요.',
+ disclaimerExtra:`실수령액은 비과세 식대와 부양가족 수를 같게 두고, ${RATES.year}년 4대보험 요율과 국세청 간이세액표로 계산했어요.`,
  fields:[{id:'mode',type:'seg',label:'무엇을 알고 싶나요',options:[{value:'r',label:'몇 % 올랐나'},{value:'p',label:'올리면 얼마'}]},
   {id:'before',label:'지금 연봉 (세전)',unit:'만원',placeholder:'예: 4000',adj:[-100,100]},
   {id:'after',when:'r',label:'바뀐 연봉 (세전)',unit:'만원',placeholder:'예: 4300',adj:[-100,100]},
@@ -1808,8 +1816,8 @@ calcs.push({id:'salary-raise',label:'연봉 인상률',title:'연봉 인상률 �
 CALC_FAQ['salary-raise']=[{q:'인상률은 어떻게 계산해요?',a:'(바뀐 연봉 − 지금 연봉) ÷ 지금 연봉 × 100이에요. 4,000만 원에서 4,300만 원이 되면 300 ÷ 4,000 × 100 = 7.5%예요.'},
  {q:'연봉이 7.5% 오르면 실수령도 7.5% 늘어요?',a:'아니요. 소득세는 많이 벌수록 높은 세율이 붙고 4대보험료도 같이 늘어서, 실수령액은 인상률보다 조금 덜 늘어요. 위 결과의 "실수령 기준 인상률"을 보세요.'},
  {q:'성과급이나 퇴직금 포함 여부도 비교해야 하나요?',a:'네. 연봉 숫자가 같아도 퇴직금 포함 연봉이면 월급이 13분의 1만큼 줄어요. 연봉 실수령액 계산기에서 "퇴직금"을 바꿔 비교해 보세요.'}];
-LEGAL_BASIS['salary-raise']='실수령액은 국민연금법·국민건강보험법·고용보험법의 2026년 근로자 부담 요율과 소득세법 시행령 별표2 근로소득 간이세액표(2026.3.1. 시행)로 계산해요. 인상률은 단순 비율 계산이에요.';
-CALC_SRC['salary-raise']=()=>'4대보험 2026년 요율 · 국세청 근로소득 간이세액표(2026.3.1. 시행)';
+LEGAL_BASIS['salary-raise']='실수령액은 국민연금법·국민건강보험법·고용보험법의 그해 근로자 부담 요율과 소득세법 시행령 별표2 근로소득 간이세액표(2026.3.1. 시행)로 계산해요. 인상률은 단순 비율 계산이에요.';
+CALC_SRC['salary-raise']=()=>`4대보험 ${RATES.year}년 요율 · 국세청 근로소득 간이세액표(2026.3.1. 시행)`;
 HOWTO['salary-raise']={how:'인상률은 (바뀐 연봉 − 지금 연봉) ÷ 지금 연봉으로 구해요. 두 연봉을 각각 연봉 실수령액 계산기와 같은 방식(4대보험 + 간이세액표 소득세)으로 계산해 한 달에 손에 쥐는 돈이 얼마나 늘었는지도 보여 줘요.',
  tips:['연봉 협상 때는 세전 연봉 기준으로 말해요. 실수령은 인상률보다 덜 늘어요.','퇴직금 포함 연봉인지, 식대가 따로인지 같이 확인해요.','성과급·상여금이 기본 연봉에 들어가는지도 꼭 물어봐요.']};
 // ── 근무시간: 출퇴근 시각 → 휴게(근로기준법 제54조)·연장(제50·53조)·야간(제56조 22~06시) ──
@@ -1963,7 +1971,7 @@ function yeCard(G,cr,db,mk,tr,ch){const min=G*.25,tot=cr+db+mk+tr;if(tot<=min)re
  return Math.min(raw,lim)+extra}
 function yeCalc(v){const M=x=>(+x||0)*1e4,G=M(v.g);if(!G)return null;
  const ch=+v.ch||0,old=+v.old||0,fam=Math.max(1,+v.fam||1,1+ch+old),ch9=Math.min(+v.ch9||0,ch),bt=+v.birth||0;
- const pen=Math.floor(G*RATES.pension/100),hl=Math.floor(G*RATES.health/100),lt=Math.floor(hl*RATES.ltc/100),em=Math.floor(G*RATES.employment/100);
+ const R6=INSRATE[2026],pen=Math.floor(G*R6.pension/100),hl=Math.floor(G*R6.health/100),lt=Math.floor(hl*R6.ltc/100),em=Math.floor(G*R6.employment/100);
  const earnInc=G-yeEarnDed(G),human=fam*150e4+old*100e4,card=yeCard(G,M(v.cr),M(v.db),M(v.mk),M(v.tr),ch);
  const childCr=(ch9==0?0:ch9==1?25e4:ch9==2?55e4:55e4+(ch9-2)*40e4)+[0,30e4,50e4,70e4][bt];
  const low=G<=5500e4,ps=Math.min(M(v.ps),600e4),pens=Math.min(ps+M(v.irp),900e4),penCr=pens*(low?.15:.12);
