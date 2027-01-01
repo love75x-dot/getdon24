@@ -982,3 +982,24 @@ a.fcard{text-decoration:none}
 .st-t tr:target td,.st-t tr:target th{background:var(--soft-acc);outline:1px solid var(--navy)}
 .st-t tr{scroll-margin-top:70px}
 .st-list{padding-left:18px;font-size:14.5px;line-height:1.7}
+
+/* 달력 주휴수당 */
+.wcal{margin:6px 0 4px}
+.wrow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin-bottom:4px}
+.wrow.wh b{font:600 12px var(--body);color:var(--text2);text-align:center;padding:2px 0}
+.wrow .sun,.wc.sun span{color:#d14343}
+.wc{display:flex;flex-direction:column;align-items:stretch;border:1px solid var(--line2);border-radius:8px;background:var(--card);padding:3px 3px 4px}
+.wc span{font-size:11px;color:var(--text2);line-height:1.2;padding-left:2px;font-variant-numeric:tabular-nums}
+.wc input{width:100%;min-width:0;min-height:30px;border:0;background:transparent;text-align:center;font:600 15px var(--body);color:var(--fg);padding:0}
+.wc input:focus{outline:2px solid var(--navy);outline-offset:1px;border-radius:4px}
+.wc.out{background:transparent;border-style:dashed}
+.wc.off{opacity:.45}
+.wrep{margin-top:10px}
+.wrep input{min-height:36px;min-width:0;width:100%;border:1px solid var(--line2);border-radius:8px;background:var(--soft-acc);text-align:center;font:500 13px var(--body);color:var(--fg);padding:0}
+.wfill{width:100%;margin-top:2px;font-size:14px}
+.wsum{margin:10px 0 6px;border-top:1px solid var(--line2)}
+.wsr{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line2);font-size:13.5px}
+.wsr span{color:var(--text2);font-variant-numeric:tabular-nums}
+.wsr b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.wab{min-height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);color:var(--text2);font:500 12.5px var(--body);cursor:pointer}
+.wab.on{border-color:#d14343;color:#d14343;font-weight:700}
