@@ -45,44 +45,59 @@ const MINWAGE={2026:10320,2027:10700};
 const INSRATE={2026:{pension:4.75,health:3.595,ltc:13.14,employment:0.9,pTot:9.5,eTot:1.8},2027:{pension:5,health:3.595,ltc:13.90,employment:1.0,pTot:10,eTot:2.0}};
 const RATE_Y=(()=>{const f=typeof window!='undefined'&&window.RATE_YEAR;const y=f||new Date(Date.now()+9*3600e3).getUTCFullYear();const ks=Object.keys(INSRATE).map(Number).filter(k=>k<=y);return ks.length?Math.max(...ks):2026})();
 Object.assign(RATES,INSRATE[RATE_Y],{year:RATE_Y});
-// ── 달력 주휴수당: 월~일을 한 주로 보고, 주휴일(일요일)이 그달에 있는 주를 그달에 넣어요(근로기준법 제55조, 시행령 제30조, 제18조 제3항) ──
+// ── 달력 주휴수당: 일~토를 한 주로 보고, 토요일이 그달에 있는 주를 그달에 넣어요.
+//    대상: 근로기준법 제18조 제3항(4주 평균 1주 소정근로시간 15시간 미만이면 제55조 주휴 제외) → 이달 평균으로 판단
+//    금액: 시행령 별표2(단시간근로자 1일 소정근로시간 = 4주 소정근로시간 ÷ 통상근로자 4주 소정근로일수, 주 5일 기준) → 평균 주 시간 ÷ 5, 최대 8시간
+//    결근한 주는 그 주만 빠지고(시행령 제30조 개근), 다음 주에 개근하면 다시 생겨요.
 function wcYM(k){const d=new Date(Date.now()+9*3600e3);d.setUTCDate(1);d.setUTCMonth(d.getUTCMonth()+k);return d.toISOString().slice(0,7).replace('-','')}
-// 그 달 달력: 1일이 있는 주의 월요일부터, 마지막 일요일이 그달인 주까지(counted). 그 뒤 남는 날은 다음 달 주(tail)
 function wcGrid(ym){const Y=String(ym||wcYM(0)).replace(/\D/g,''),y=+Y.slice(0,4)||2027,m=+Y.slice(4,6)||1,first=new Date(Date.UTC(y,m-1,1)),last=new Date(Date.UTC(y,m,0));
- const start=new Date(first);start.setUTCDate(1-((first.getUTCDay()+6)%7));const weeks=[];let d=new Date(start);
- while(true){const days=[];for(let i=0;i<7;i++){days.push(new Date(d));d.setUTCDate(d.getUTCDate()+1)}const sun=days[6],counted=sun.getUTCMonth()==m-1;
+ const start=new Date(first);start.setUTCDate(1-first.getUTCDay());const weeks=[];let d=new Date(start);
+ while(true){const days=[];for(let i=0;i<7;i++){days.push(new Date(d));d.setUTCDate(d.getUTCDate()+1)}const counted=days[6].getUTCMonth()==m-1;
   if(!counted&&days[0]>last)break;weeks.push({days,counted});if(!counted)break}
  return{y,m,weeks}}
 const wcH=v=>String(v.cal||'').split(':').map(x=>Math.max(0,Math.min(24,+x||0)));
 const wcMD=d=>`${d.getUTCMonth()+1}/${d.getUTCDate()}`;
-function wcWeeks(v){const G=wcGrid(v.ym),h=wcH(v),abs=String(v.abs||'');
- return G.weeks.map((w,i)=>{const hrs=w.days.map((_,j)=>h[i*7+j]||0),sum=hrs.reduce((a,b)=>a+b,0),ab=abs.includes(String.fromCharCode(97+i));
-  return{i,w,hrs,sum,ab,ok:w.counted&&sum>=15&&!ab,rest:Math.min(sum/40*8,8)}})}
-function wcRun(v,hourly){const W=wcWeeks(v),cw=W.filter(x=>x.w.counted),G=wcGrid(v.ym);const H=x=>(Math.round(x*100)/100)+'시간';
- const tot=cw.reduce((a,x)=>a+(x.ok?Math.round(x.rest*hourly):0),0),n=cw.filter(x=>x.ok).length,work=cw.reduce((a,x)=>a+x.sum,0);
- if(!work)return{main:'달력에 일한 시간을 적어 주세요',sub:[]};
- const rows=[['주별 결과',null]];
- cw.forEach((x,k)=>{const lab=`${k+1}주 ${wcMD(x.w.days[0])}~${wcMD(x.w.days[6])}`;
-  rows.push([lab,!x.sum?'일 안 함':`${H(x.sum)} → `+(x.ok?won(Math.round(x.rest*hourly)):x.ab?'결근, 없음':'없음')])});
- rows.push(['이달 합계',null],['일한 시간 (주휴 계산에 넣은 주)',H(work)],['주휴수당 받는 주',`${n}주 / ${cw.length}주`],['시급',won(hourly)],['이달 주휴수당',won(tot)]);
- const tail=W.find(x=>!x.w.counted);if(tail)rows.push([`${wcMD(tail.w.days[0])}~${wcMD(tail.w.days[6])} 주는 주휴일(일요일)이 다음 달이라 다음 달에 계산해요.`,'']);
- if(cw[0]&&cw[0].w.days[0].getUTCMonth()!=G.m-1)rows.push([`첫 주(${wcMD(cw[0].w.days[0])}~)는 주휴일이 이달이라 이달에 넣었어요. 앞달 날짜 시간도 적어 주세요.`,'']);
- rows.push(['주휴수당 = (그 주 일한 시간 ÷ 40) × 8시간 × 시급이에요. 주 40시간 이상이면 8시간분까지이고, 15시간 미만인 주는 없어요.',''],['약속한 근무일에 빠진 날이 있는 주는 달력 아래에서 "결근 있음"을 눌러 주세요. 그 주는 주휴수당이 없어요.',''],['법은 근로계약서에 정한 시간(소정근로시간)으로 따져요. 그만두는 주처럼 다음 주에 일하기로 한 날이 없으면 받지 못할 수 있어요.',''],['직원 수가 5명 미만인 가게도 주휴수당은 줘야 해요.','']);
- return{main:`이달 주휴수당 ${won(tot)}`,sub:rows,related:RELATED['weekly-rest']}}
-function wcalHtml(id,f){const v=CV[id],W=wcWeeks(v),G=wcGrid(v.ym),h=wcH(v),DN=['월','화','수','목','금','토','일'];
- const cell=(d,k,off)=>{const out=d.getUTCMonth()!=G.m-1;return `<div class="wc${out?' out':''}${k%7==6?' sun':''}${off?' off':''}"><span>${out?wcMD(d):d.getUTCDate()}</span><input inputmode="decimal" aria-label="${wcMD(d)} 일한 시간" placeholder="-" value="${h[k]||''}" ${off?'disabled':''} oninput="wcIn(this,'${id}',${k})"></div>`};
+const wcR=x=>Math.round(x*100)/100;
+function wcCalc(v){const G=wcGrid(v.ym),h=wcH(v),abs=String(v.abs||'');
+ const W=G.weeks.map((w,i)=>{const hrs=w.days.map((_,j)=>h[i*7+j]||0),sum=hrs.reduce((a,b)=>a+b,0),ab=abs.includes(String.fromCharCode(97+i));return{i,w,hrs,sum,ab}});
+ const cw=W.filter(x=>x.w.counted),a=cw.findIndex(x=>x.sum>0),b=cw.length-1-[...cw].reverse().findIndex(x=>x.sum>0),per=a<0?[]:cw.slice(a,b+1);
+ const tot=per.reduce((s,x)=>s+x.sum,0),avg=per.length?tot/per.length:0,elig=avg>=15,dayH=Math.min(avg/5,8);
+ W.forEach(x=>{x.inPer=per.includes(x);x.ok=elig&&x.inPer&&x.sum>0&&!x.ab});
+ let mh=0;W.forEach(x=>x.w.days.forEach((d,j)=>{if(d.getUTCMonth()==G.m-1)mh+=x.hrs[j]}));
+ return{G,W,cw,per,avg,elig,dayH,mh}}
+function wcRun(v,hourly){const C=wcCalc(v),{G,W,cw,per,avg,elig,dayH,mh}=C,H=x=>wcR(x)+'시간';
+ if(!per.length&&!mh)return{main:'달력에 일한 시간을 적어 주세요',sub:[]};
+ const one=Math.round(dayH*hourly),n=cw.filter(x=>x.ok).length,ju=elig?one*n:0;
+ const rows=[['대상인지 보기',null],[`이달 평균 주 근무시간 (${per.length}주)`,H(avg)],['주휴수당',elig?'대상이에요':'대상 아님 (15시간 미만)']];
+ if(elig)rows.push(['주휴 하루치 (평균 ÷ 5, 최대 8시간)',`${H(dayH)} = ${won(one)}`]);
+ rows.push(['주별 결과',null]);
+ cw.forEach((x,k)=>rows.push([`${k+1}주 ${wcMD(x.w.days[0])}~${wcMD(x.w.days[6])}`,!x.sum?'일 안 함':`${H(x.sum)} → `+(x.ok?won(one):x.ab?'결근, 없음':'없음')]));
+ rows.push(['이달 주휴수당',won(ju)]);
+ const base=Math.round(mh*hourly),gross=base+ju,dt=v.ded||'none';let ded=0,dl=null;
+ if(dt=='22'||dt=='33'){const r=dt=='22'?0.02:0.03,it=Math.floor(gross*r/10)*10,lt=Math.floor(it*0.1/10)*10;ded=it+lt;dl=dt=='22'?'2.2% (소득세 2% + 지방세 0.2%)':'3.3% (소득세 3% + 지방세 0.3%)'}
+ if(dt=='ins'){const I=insOf(gross),itx=ntsTax(gross,1,0),ltx=Math.floor(itx*0.1/10)*10;ded=I.pension+I.health+I.ltc+I.employment+itx+ltx;dl='4대보험 + 소득세 (근로자 부담)'}
+ rows.push(['이달 받는 돈',null],[`일한 시간 (${G.m}월 날짜만)`,H(mh)],[`시급 ${won(hourly)} × ${H(mh)}`,won(base)],['주휴수당',won(ju)],['이달 월급 (세전)',won(gross)]);
+ if(dl)rows.push([dl,'− '+won(ded)]);
+ rows.push(['통장에 들어오는 돈',won(gross-ded)]);
+ const tail=W.find(x=>!x.w.counted);if(tail)rows.push([`${wcMD(tail.w.days[0])}~${wcMD(tail.w.days[6])} 주는 토요일이 다음 달이라 주휴수당은 다음 달에 계산해요. 이달 날짜의 시급은 이달 월급에 넣었어요.`,'']);
+ if(cw[0]&&cw[0].w.days[0].getUTCMonth()!=G.m-1)rows.push([`첫 주(${wcMD(cw[0].w.days[0])}~)는 토요일이 이달이라 주휴수당을 이달에 넣었어요. 앞달 날짜 시간은 주휴 계산에만 쓰고 월급에는 넣지 않았어요.`,'']);
+ rows.push(['법은 한 주씩이 아니라 4주 평균으로 봐요(근로기준법 제18조 제3항). 평균이 15시간 이상이면 15시간이 안 된 주도 약속한 날을 다 나왔으면 주휴수당을 받아요.',''],['약속한 근무일에 빠진 날이 있는 주는 달력 아래에서 "결근 있음"을 눌러 주세요. 그 주만 빠지고 다음 주에 다 나오면 다시 받아요.',''],['근로계약서에 정한 시간(소정근로시간)이 기준이에요. 그만두는 주처럼 다음 주에 일하기로 한 날이 없으면 받지 못할 수 있어요.',''],['직원 수가 5명 미만인 가게도 주휴수당은 줘야 해요. 연장·야간 가산수당은 넣지 않았어요.','']);
+ return{main:`이달 주휴수당 ${won(ju)}`,sub:rows,related:RELATED['weekly-rest']}}
+function wcalHtml(id,f){const v=CV[id],C=wcCalc(v),{G,W}=C,h=wcH(v),DN=['일','월','화','수','목','금','토'];
+ const cell=(d,k,cnt)=>{const out=d.getUTCMonth()!=G.m-1,off=!cnt&&out;return `<div class="wc${out?' out':''}${k%7==0?' sun':''}${off?' off':''}"><span>${out?wcMD(d):d.getUTCDate()}</span><input inputmode="decimal" aria-label="${wcMD(d)} 일한 시간" placeholder="-" value="${h[k]||''}" ${off?'disabled':''} oninput="wcIn(this,'${id}',${k})"></div>`};
  return `<label class="fl2">${f.label} <small>(시간, 안 한 날은 비워요)</small></label>
- <div class="wcal" role="group" aria-label="${G.y}년 ${G.m}월 근무 달력"><div class="wrow wh">${DN.map((n,i)=>`<b class="${i==6?'sun':''}">${n}</b>`).join('')}</div>
- ${W.map(x=>`<div class="wrow">${x.w.days.map((d,j)=>cell(d,x.i*7+j,!x.w.counted)).join('')}</div>`).join('')}
+ <div class="wcal" role="group" aria-label="${G.y}년 ${G.m}월 근무 달력"><div class="wrow wh">${DN.map((n,i)=>`<b class="${i==0?'sun':''}">${n}</b>`).join('')}</div>
+ ${W.map(x=>`<div class="wrow">${x.w.days.map((d,j)=>cell(d,x.i*7+j,x.w.counted)).join('')}</div>`).join('')}
  <div class="wrow wrep">${DN.map((n,i)=>`<input inputmode="decimal" id="wr${i}" aria-label="매주 ${n}요일 시간" placeholder="${n}">`).join('')}</div>
  <button type="button" class="btn2 wfill" onclick="wcFill('${id}')">위 요일 시간을 매주 똑같이 채우기</button></div>
- <div class="wsum">${W.filter(x=>x.w.counted).map((x,k)=>`<div class="wsr"><span>${k+1}주 ${wcMD(x.w.days[0])}~${wcMD(x.w.days[6])}</span><b id="wk${x.i}">${wcTag(x)}</b><button type="button" class="wab${x.ab?' on':''}" aria-pressed="${x.ab}" onclick="wcAb('${id}',${x.i})">결근 있음</button></div>`).join('')}</div>`}
-const wcTag=x=>!x.sum?'0시간':`${Math.round(x.sum*100)/100}시간 · ${x.ab?'결근':x.sum>=15?'주휴 ○':'15시간 미만'}`;
+ <div class="wsum"><p class="wavg" id="wavg">${wcAvg(C)}</p>${C.cw.map((x,k)=>`<div class="wsr"><span>${k+1}주 ${wcMD(x.w.days[0])}~${wcMD(x.w.days[6])}</span><b id="wk${x.i}">${wcTag(x,C)}</b><button type="button" class="wab${x.ab?' on':''}" aria-pressed="${x.ab}" onclick="wcAb('${id}',${x.i})">결근 있음</button></div>`).join('')}</div>`}
+const wcAvg=C=>C.per.length?`이달 평균 주 ${wcR(C.avg)}시간 · ${C.elig?'주휴수당 대상':'15시간 미만이라 대상 아님'}`:'달력에 시간을 적으면 평균이 나와요';
+const wcTag=(x,C)=>!x.sum?'0시간':`${wcR(x.sum)}시간 · ${x.ab?'결근':x.ok?'주휴 ○':'주휴 없음'}`;
 function wcSet(id,a){CV[id].cal=a.map(x=>x?String(x):'').join(':').replace(/:+$/,'')}
 function wcIn(el,id,k){const a=wcH(CV[id]);while(a.length<=k)a.push(0);a[k]=Math.max(0,Math.min(24,+String(el.value).replace(/[^\d.]/g,'')||0));wcSet(id,a);
- wcWeeks(CV[id]).forEach(x=>{const e=document.getElementById('wk'+x.i);if(e)e.textContent=wcTag(x)});runC(id)}
+ const C=wcCalc(CV[id]);C.W.forEach(x=>{const e=document.getElementById('wk'+x.i);if(e)e.textContent=wcTag(x,C)});const g=document.getElementById('wavg');if(g)g.textContent=wcAvg(C);runC(id)}
 function wcFill(id){const G=wcGrid(CV[id].ym),a=[],r=[0,1,2,3,4,5,6].map(i=>+((document.getElementById('wr'+i)||{}).value||'').replace(/[^\d.]/g,'')||0);
- G.weeks.forEach((w,i)=>w.days.forEach((d,j)=>a[i*7+j]=w.counted?r[j]:0));wcSet(id,a);render()}
+ G.weeks.forEach((w,i)=>w.days.forEach((d,j)=>a[i*7+j]=w.counted||d.getUTCMonth()==G.m-1?r[j]:0));wcSet(id,a);render()}
 function wcAb(id,i){const c=String.fromCharCode(97+i),s=String(CV[id].abs||'');CV[id].abs=s.includes(c)?s.replace(c,''):s+c;render()}
 const insTxt=()=>`국민연금 ${+RATES.pension}%, 건강보험 ${RATES.health}%, 장기요양 건강보험료의 ${RATES.ltc.toFixed(2)}%, 고용보험 ${RATES.employment.toFixed(1)}%`;
 (function(){const y=(typeof window!='undefined'&&window.RATE_YEAR)||new Date(Date.now()+9*3600e3).getUTCFullYear(),ys=Object.keys(MINWAGE).map(Number).filter(k=>k<=y);const k=ys.length?Math.max(...ys):Math.min(...Object.keys(MINWAGE).map(Number));RATES.minimumWage=MINWAGE[k];RATES.minimumWageYear=k})();
@@ -173,7 +188,7 @@ const insTxt=()=>`국민연금 ${+RATES.pension}%, 건강보험 ${RATES.health}%
     'weekly-rest': [
       { q:'주 15시간은 어떻게 계산하나요?', a:'실제 출근한 시간이 아니라 근로계약서에 정해진 소정근로시간을 기준으로 판단해요.' },
       { q:'최저임금과 주휴수당은 별개인가요?', a:'네, 주휴수당은 최저임금과 별도로 지급되는 법정 수당이에요. 최저시급으로 계산한 월급에는 주휴수당이 포함되어야 정상적인 급여예요.' },
-      { q:'근무시간이 주마다 달라요. 한 달 주휴수당은 어떻게 계산해요?', a:'위에서 "달력으로"를 고르고 날마다 일한 시간을 적으면, 월요일부터 일요일까지 한 주씩 합쳐 15시간 이상인 주만 주휴수당을 더해 줘요. 달을 넘기는 주는 주휴일(일요일)이 있는 달에 넣어요.' }
+      { q:'근무시간이 주마다 달라요. 한 달 주휴수당은 어떻게 계산해요?', a:'위에서 "달력으로"를 고르고 날마다 일한 시간을 적으면, 일요일부터 토요일까지 한 주로 묶고, 이달 평균 주 근무시간이 15시간 이상이면 결근 없는 주마다 주휴수당을 더해 줘요. 법은 한 주씩이 아니라 4주 평균으로 보기 때문에 15시간이 안 된 주도 받을 수 있어요. 일한 시간 × 시급과 합친 이달 월급도 함께 보여 줘요.' }
     ],
     freelance: [
       { q:'2027년부터 3.3%가 2.2%로 바뀌나요?', a:'네. 2027년 1월 1일 이후 받는 돈부터 프리랜서 인적용역 사업소득 원천징수세율이 소득세 3%에서 2%로 내려가, 지방소득세를 더해 2.2%를 떼요(2026년 12월 2일 국회 통과). 일한 날이 아니라 돈을 받는 날이 기준이라 2026년 12월 31일까지 받은 돈은 3.3%예요. 의료·보건 용역, 보험모집인, 방문판매원, 음료품 배달원은 3.3%가 그대로예요.' },
@@ -326,7 +341,8 @@ const insTxt=()=>`국민연금 ${+RATES.pension}%, 건강보험 ${RATES.health}%
       fields:[{id:'mode',type:'seg',label:'어떻게 계산할까요',options:[{value:'w',label:'주 시간으로'},{value:'c',label:'달력으로 (한 달)'}]},
         {id:'hourly',label:'시급',unit:'원',placeholder:'예: '+RATES.minimumWage},{id:'weeklyHours',when:'w',label:'주당 근무시간',unit:'시간',placeholder:'예: 20'},
         {id:'ym',when:'c',type:'select',label:'계산할 달',def:wcYM(0),options:[-6,-5,-4,-3,-2,-1,0,1,2].map(k=>{const y=wcYM(k);return{value:y,label:`${y.slice(0,4)}년 ${+y.slice(4)}월`}}),onset(v){v.cal='';v.abs=''}},
-        {id:'cal',when:'c',type:'wcal',label:'날마다 일한 시간'}],
+        {id:'cal',when:'c',type:'wcal',label:'날마다 일한 시간'},
+        {id:'ded',when:'c',type:'select',label:'월급에서 떼는 돈',def:'none',options:[{value:'none',label:'안 뗌 (세전)'},{value:'22',label:'2.2% (사업소득)'},{value:'33',label:'3.3% (유지 업종)'},{value:'ins',label:'4대보험'}],hint:'알바는 원래 근로자라 4대보험을 떼는 게 원칙이에요. 사업소득으로 처리하면 2027년 1월 받는 돈부터 2.2%를 떼요.'}],
       run(v){
         const hourly=+v.hourly||0;
         if(v.mode=='c')return wcRun(v,hourly);
@@ -1696,7 +1712,7 @@ const HOWTO={
   tips:['1년 이상 일하고 4주 평균 주 15시간 이상 일했어야 받아요.','퇴직일은 마지막 근무일의 다음 날이에요.','퇴직금에도 퇴직소득세가 붙어요. 이 계산기는 세전 금액이에요.']},
  'annual-leave':{how:'남은 연차일수 × 하루 통상임금(통상시급 × 하루 근무시간)으로 계산해요. 하루 8시간 근무면 통상시급 × 8 × 남은 일수예요.',
   tips:['회사가 연차 사용을 정식으로 독려(사용촉진)했는데 쓰지 않은 연차는 수당이 없을 수 있어요.','5인 미만 사업장은 연차휴가 규정이 적용되지 않아요.','퇴사할 때 남은 연차는 돈으로 정산받아요.']},
- 'weekly-rest':{how:'일주일에 15시간 이상 일하고 그 주 소정 근무일을 다 나왔으면 하루치 임금을 더 받아요. 주휴수당 = (주 근무시간 ÷ 40) × 8 × 시급이고, 주 40시간 이상이면 8시간분이에요. 달력으로 계산하면 월~일을 한 주로 묶어 주마다 따로 판단하고, 주휴일(일요일)이 그달에 있는 주의 주휴수당을 더해요.',
+ 'weekly-rest':{how:'일주일에 15시간 이상 일하고 그 주 소정 근무일을 다 나왔으면 하루치 임금을 더 받아요. 주휴수당 = (주 근무시간 ÷ 40) × 8 × 시급이고, 주 40시간 이상이면 8시간분이에요. 달력으로 계산하면 일~토를 한 주로 묶고, 이달 평균 주 시간이 15시간 이상이면 평균 ÷ 5시간(최대 8시간)을 결근 없는 주마다 더해요(근로기준법 제18조 제3항, 시행령 별표2). 토요일이 그달에 있는 주를 그달에 넣어요.',
   tips:['주 15시간 미만이면 주휴수당이 없어요.','결근한 주는 주휴수당이 없을 수 있어요(지각·조퇴는 결근이 아니에요).','5인 미만 가게에서도 주휴수당은 받아요.']},
  freelance:{how:'계약 금액에 소득세 3%와 지방소득세 0.3%를 떼면 실제 받는 돈이에요. 반대로 받을 돈에서 계약 금액을 구할 때는 ÷ 0.967로 계산해요. 두 세금 모두 10원 미만을 버려요.',
   tips:['2027년 1월 1일 이후 받는 돈부터 2.2%예요. 일한 날이 아니라 받는 날이 기준이에요.','3.3%·2.2%는 미리 떼는 세금이에요. 다음 해 5월 종합소득세 신고 때 정산해서 돌려받거나 더 낼 수 있어요.','소득세가 1,000원 미만이면 떼지 않아요(소액부징수).','근로계약이 아닌 사업소득이라 4대보험·퇴직금이 따로 없어요.']},

@@ -1003,3 +1003,5 @@ a.fcard{text-decoration:none}
 .wsr b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
 .wab{min-height:30px;padding:0 10px;border:1px solid var(--line2);border-radius:99px;background:var(--card);color:var(--text2);font:500 12.5px var(--body);cursor:pointer}
 .wab.on{border-color:#d14343;color:#d14343;font-weight:700}
+
+.wavg{margin:10px 0 2px;font-size:14px;font-weight:600;color:var(--navy)}
